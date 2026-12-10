@@ -51,16 +51,16 @@ Reviewed: 2026-12-10
 - [x] **Write errors exit 0** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `prettypath > /dev/full` loses all its output and reports success.
       bin/prettypath.lua treats any failed `io.write` as a closed pipe, and nothing checks the final flush.
       Flush at the end and exit 1 with a message on any error but EPIPE.
-- [~] **--base takes only the literal prefix** (p3) [bug] (added 2026-12-10) `--base=./src` and `--base=.` match nothing.
+- [x] **--base takes only the literal prefix** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `--base=./src` and `--base=.` match nothing.
       parse_path strips `./` from the path but base_dir does not strip it from the base; and a relative base
       never matches absolute paths. Normalize `./`, and resolve a relative base against the working directory.
-- [~] **A HOME with a trailing slash breaks ~** (p3) [bug] (added 2026-12-10) `HOME=/home/me/` shows full paths in %dir%.
+- [x] **A HOME with a trailing slash breaks ~** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `HOME=/home/me/` shows full paths in %dir%.
       prettypath.lua:24 uses $HOME as is and then appends "/". Strip trailing slashes once, on load.
-- [~] **A table --time_format prints a table address** (p3) [bug] (added 2026-12-10) `--time_format='*t'` (or `!*t`) makes os.date return a table.
+- [x] **A table --time_format prints a table address** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `--time_format='*t'` (or `!*t`) makes os.date return a table.
       The check in opts.lua:166 only tests that os.date does not raise. Also require a string result.
-- [~] **Unreadable symlink targets show as broken** (p3) [bug] (added 2026-12-10) a link to a path that gives EACCES gets the broken-link icon.
+- [x] **Unreadable symlink targets show as broken** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) a link to a path that gives EACCES gets the broken-link icon.
       utils.file_stat takes any fs_stat failure on a link as a missing target. Check for ENOENT (and ELOOP).
-- [~] **icon-report fails on relative directories** (p3) [bug] (added 2026-12-10) `make icon-report DIRS=spec` exits 1.
+- [x] **icon-report fails on relative directories** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `make icon-report DIRS=spec` exits 1.
       The `grep '^/\|^\.'` keeps only paths starting with "/" or ".", so `DIRS=src` finds none, and grep's
       status ends the script (pipefail); so does a listing with nothing unassigned.
 

@@ -163,8 +163,9 @@ local function apply_args(argv)
 			opts.null = parse_bool(val, name)
 		elseif key == "time_format" then
 			-- os.date rejects some conversions (5.2+, luajit); fail up front, not on the first file
-			local ok = val ~= "" and pcall(os.date, val, 0)
-			if not ok then
+			-- (and "*t" returns a table)
+			local ok, text = pcall(os.date, val, 0)
+			if val == "" or not ok or type(text) ~= "string" then
 				error("--time_format takes an os.date (strftime) format, not '" .. val .. "'", 0)
 			end
 			opts.time_format = val

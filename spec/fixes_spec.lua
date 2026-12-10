@@ -101,3 +101,89 @@ describe("write errors", function()
 		assert.are.equal("", err)
 	end)
 end)
+
+describe("--base forms", function()
+	local function dir(args, path)
+		return (cli(args .. " --format=%dir%", path .. "\n"):gsub("\n$", ""))
+	end
+	local pwd = io.popen("pwd"):read("*l")
+
+	it("takes a relative base, with or without ./", function()
+		for _, base in ipairs({ "src", "./src", "src/", "./x/../src" }) do
+			assert.are.equal("a/", dir("--base=" .. base, "src/a/b"), base)
+			assert.are.equal("a/", dir("--base=" .. base, "./src/a/b"), base)
+			assert.are.equal("a/", dir("--base=" .. base, pwd .. "/src/a/b"), base)
+			assert.are.equal("srcs/", dir("--base=" .. base, "srcs/b"), base)
+			assert.are.equal("", dir("--base=" .. base, "./src"), base)
+		end
+	end)
+
+	it("takes . as the working directory", function()
+		assert.are.equal("a/", dir("--base=.", pwd .. "/a/b"))
+		assert.are.equal("a/", dir("--base=.", "a/b"))
+		assert.are.equal("", dir("--base=.", pwd))
+	end)
+end)
+
+describe("HOME with a trailing slash", function()
+	it("is still shown as ~", function()
+		local out = run("printf '/h/me/x\\n/h/me\\n' | HOME=/h/me/ " .. CLI .. "--color=never --format='%dir%|%name%'")
+		assert.are.equal("~/|x\n|~\n", out)
+	end)
+end)
+
+describe("--time_format", function()
+	it("rejects a format that makes a table", function()
+		for _, f in ipairs({ "*t", "!*t" }) do
+			local out, err, code = cli("--format=%mod% --time_format='" .. f .. "'", "/etc/hosts\n")
+			assert.are.equal("", out)
+			assert.is_truthy(err:match("%-%-time_format takes"), err)
+			assert.are.equal(2, code)
+		end
+	end)
+end)
+
+describe("a symlink to an unreadable target", function()
+	it("is not a broken link", function()
+		local utils = require("prettypath.utils")
+		local uv = require("luv")
+		local stat, lstat = uv.fs_stat, uv.fs_lstat
+		local errname
+		uv.fs_stat = function()
+			return nil, "x", errname
+		end
+		uv.fs_lstat = function()
+			return { type = "link" }
+		end
+		local broken = {}
+		for _, e in ipairs({ "ENOENT", "ELOOP", "EACCES" }) do
+			errname = e
+			broken[e] = select(2, utils.file_stat("x"))
+		end
+		uv.fs_stat, uv.fs_lstat = stat, lstat
+		assert.are.same({ ENOENT = true, ELOOP = true, EACCES = false }, broken)
+	end)
+end)
+
+describe("icon-report", function()
+	it("takes relative directories, with and without unassigned files", function()
+		local dir = os.tmpname()
+		os.remove(dir)
+		run(
+			"mkdir -p "
+				.. sh_quote(dir)
+				.. "/rel/none && touch "
+				.. sh_quote(dir)
+				.. "/rel/a.zzq "
+				.. sh_quote(dir)
+				.. "/rel/none/b.lua"
+		)
+		local script = "bash " .. sh_quote(io.popen("pwd"):read("*l") .. "/scripts/icon-report.sh")
+		local out, err, code = run("cd " .. sh_quote(dir) .. " && LUA=${LUA:-lua} " .. script .. " rel")
+		local _, _, none = run("cd " .. sh_quote(dir) .. " && LUA=${LUA:-lua} " .. script .. " rel/none")
+		run("rm -rf " .. sh_quote(dir))
+		assert.are.equal(0, code, err)
+		assert.is_truthy(out:match("1 %.zzq"), out)
+		assert.are.equal(0, none)
+	end)
+end)

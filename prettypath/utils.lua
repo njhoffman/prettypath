@@ -61,10 +61,14 @@ local M = {}
 -- and type, or nil and true for a broken symlink (nil and false for any other path that cannot be read)
 M.file_stat = function(path)
 	-- luarocks install luv
-	local stat = uv.fs_stat(path)
+	local stat, _, errname = uv.fs_stat(path)
 
 	if stat == nil then
-		-- a symlink whose target is gone: fs_stat follows it and fails, fs_lstat sees the link itself
+		-- a symlink whose target is gone (or that loops): fs_stat follows it and fails, fs_lstat sees the link
+		-- itself. Any other failure (EACCES: a target in an unreadable directory) says nothing about the target
+		if errname ~= "ENOENT" and errname ~= "ELOOP" and errname ~= "ENOTDIR" then
+			return nil, false
+		end
 		local link = uv.fs_lstat(path)
 		return nil, link ~= nil and link.type == "link"
 	end

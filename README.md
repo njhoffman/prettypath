@@ -42,7 +42,7 @@ prettypath completion bash|zsh|fish
 | `--format=FORMAT` | Output format (default `%path% %icon% %dir%%name%`, see the tokens below) |
 | `--stat_file=MODE` | Stat each file: `auto` (the default: only when the format has a size or date token), `true` (always; also dims missing files and gives directories the folder icon without a trailing `/`) or `false` |
 | `--output_stats` | Print counts of missing paths and paths without an icon, and the time per path, to stderr when done |
-| `--base=DIR` | Show directories under DIR relative to it in `%dir%` (`%path%` stays as given) |
+| `--base=DIR` | Show directories under DIR relative to it in `%dir%` (`%path%` stays as given). A relative DIR (`.`, `./src`) is taken from the working directory |
 | `--dirs` | Treat every path as a directory (for lists without a trailing `/`, such as zoxide's) |
 | `--field=N` | Decorate only field N of each line (1 is the first, -1 the last) and pass the other fields through; a line without field N is printed unchanged |
 | `--delimiter=D` | Field separator for `--field`, taken literally (default tab; `\t` works as typed) |

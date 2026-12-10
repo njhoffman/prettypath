@@ -1,3 +1,4 @@
+local uv = require("luv")
 local devicons = require("prettypath.devicons")
 local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
@@ -21,17 +22,45 @@ local function parse_score(score)
 	return string.format("%6.2f", score)
 end
 
-local home = os.getenv("HOME") or ""
+-- without a trailing slash (HOME=/home/me/)
+local home = (os.getenv("HOME") or ""):gsub("/+$", "")
 
 -- plain prefix test (no Lua patterns: paths are full of magic characters)
 local function starts_with(str, prefix)
 	return prefix ~= "" and str:sub(1, #prefix) == prefix
 end
 
--- opts.base as given ("~/x", "/x/", ...) -> the base path ("/home/me/x") and the prefix dropped from %dir%
--- ("/home/me/x/"); nil when unset. Normalized once per value (opts.base may be set by a library caller).
-local cached_raw, cached_path, cached_prefix
-local function base_dir()
+-- a path with "." and ".." segments and repeated slashes resolved, textually ("./a/../b/" -> "b"; "." -> "")
+local function normalize(path)
+	local out = {}
+	local absolute = path:sub(1, 1) == "/"
+	for part in path:gmatch("[^/]+") do
+		if part == ".." and #out > 0 and out[#out] ~= ".." then
+			out[#out] = nil
+		elseif part == ".." and not absolute then
+			out[#out + 1] = part
+		elseif part ~= "." and part ~= ".." then
+			out[#out + 1] = part
+		end
+	end
+	return (absolute and "/" or "") .. table.concat(out, "/")
+end
+
+-- the working directory as the shell names it ($PWD, symlinks kept) when that is right, else its real path
+local function working_dir()
+	local cwd = uv.cwd()
+	local pwd = os.getenv("PWD")
+	if pwd and pwd:sub(1, 1) == "/" and uv.fs_realpath(pwd) == uv.fs_realpath(cwd) then
+		return pwd
+	end
+	return cwd
+end
+
+-- opts.base as given ("~/x", "/x/", "./x", ".") -> the base paths it stands for, each with the prefix dropped
+-- from %dir% ({ path = "/home/me/x", prefix = "/home/me/x/" }): one, or for a relative base two, as written
+-- and under the working directory. nil when unset. Worked out once per value (a library caller may set it).
+local cached_raw, cached_bases
+local function base_dirs()
 	local raw = opts.base
 	if raw == nil or raw == "" then
 		return nil
@@ -41,16 +70,19 @@ local function base_dir()
 		if home ~= "" and (b == "~" or starts_with(b, "~/")) then
 			b = home .. b:sub(2)
 		end
-		if #b > 1 then
-			b = b:gsub("/+$", "")
-			if b == "" then
-				b = "/"
+		local paths = { normalize(b) }
+		if b:sub(1, 1) ~= "/" then
+			paths[2] = normalize(working_dir() .. "/" .. b)
+		end
+		cached_raw, cached_bases = raw, {}
+		for _, p in ipairs(paths) do
+			-- "" is the working directory itself: relative paths are shown relative to it already
+			if p ~= "" then
+				cached_bases[#cached_bases + 1] = { path = p, prefix = p == "/" and "/" or p .. "/" }
 			end
 		end
-		cached_raw, cached_path = raw, b
-		cached_prefix = b == "/" and "/" or b .. "/"
 	end
-	return cached_path, cached_prefix
+	return cached_bases
 end
 
 -- "path", "score path", "path/" (a directory); absolute or relative. A score before an absolute path is
@@ -79,17 +111,19 @@ local function parse_path(line, path_type, ranked)
 	if starts_with(dir, "./") then
 		dir = dir:sub(3)
 	end
-	local base, base_prefix = base_dir()
-	if base ~= nil then
-		if pathname == base then
-			dir = ""
-		elseif starts_with(dir, base_prefix) then
-			dir = dir:sub(#base_prefix + 1)
+	local is_base = false
+	for _, base in ipairs(base_dirs() or {}) do
+		if pathname == base.path or pathname == "./" .. base.path then
+			dir, is_base = "", true
+			break
+		elseif starts_with(dir, base.prefix) then
+			dir = dir:sub(#base.prefix + 1)
+			break
 		end
 	end
 	if home ~= "" and (dir == home .. "/" or starts_with(dir, home .. "/")) then
 		dir = opts.home_name .. dir:sub(#home + 1)
-	elseif home ~= "" and pathname == home and not (base ~= nil and pathname == base) then
+	elseif home ~= "" and pathname == home and not is_base then
 		-- HOME itself (zoxide and fzx's dirs list it): "~", unless it is the --base, shown by its name
 		dir, name = "", opts.home_name
 	end

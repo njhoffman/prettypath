@@ -65,7 +65,7 @@ describe("--time_format", function()
 		local explicit = strip(cli("--time_format='%x %X' --format=%mod%", "/etc/hosts\n"))
 		assert.are.equal(explicit, default)
 		local ago = strip(cli("--time_format='%Y' --format=%mod_ago%", "/etc/hosts\n"))
-		assert.is_truthy(ago:match("ago\n$") or ago:match("now\n$"), ago)
+		assert.is_truthy(ago:match("%d+%a+ ago\n$") or ago:match("now\n$"), ago)
 	end)
 
 	it("is read by library callers per call", function()

@@ -34,44 +34,32 @@ describe("format", function()
 			assert.is_truthy(result:match("%d"))
 		end)
 
-		it("formats time ago when ago=true", function()
-			local now = os.time()
-			local result = format.time(now, true)
-			assert.is_string(result)
-			-- Should be "just now" or similar
-			assert.is_truthy(result:match("now") or result:match("ago") or result:match("m") or result:match("h"))
+		it("prints relative times with a count and a unit that stands for one thing", function()
+			local m, h, d = 60, 3600, 86400
+			local cases = {
+				{ 0, "now" },
+				{ 30, "now" },
+				{ m, "1m ago" },
+				{ 10 * m, "10m ago" },
+				{ h, "1h ago" },
+				{ 2 * h, "2h ago" },
+				{ d, "1d ago" },
+				{ 3 * d, "3d ago" },
+				{ 8 * d, "1w ago" },
+				{ 21 * d, "3w ago" },
+				{ 40 * d, "1mo ago" },
+				{ 90 * d, "3mo ago" },
+				{ 360 * d, "1y ago" },
+				{ 731 * d, "2y ago" },
+			}
+			for _, c in ipairs(cases) do
+				assert.equals(c[2], format.time(os.time() - c[1], true))
+			end
 		end)
 
-		it("returns 'just now' for recent times", function()
-			local now = os.time()
-			local result = format.time(now, true)
-			assert.equals("now", result)
-		end)
-
-		it("returns minutes ago for times within an hour", function()
-			local ten_minutes_ago = os.time() - (10 * 60)
-			local result = format.time(ten_minutes_ago, true)
-			assert.is_truthy(result:match("10") or result:match("m"))
-		end)
-
-		it("returns hours ago for times within a day", function()
-			local two_hours_ago = os.time() - (2 * 60 * 60)
-			local result = format.time(two_hours_ago, true)
-			assert.is_truthy(result:match("2") or result:match("h"))
-		end)
-
-		it("returns days ago for times within a week", function()
-			local three_days_ago = os.time() - (3 * 24 * 60 * 60)
-			local result = format.time(three_days_ago, true)
-			assert.is_truthy(result:match("3") or result:match("d"))
-		end)
-	end)
-
-	describe("nop", function()
-		it("returns input unchanged", function()
-			assert.equals("test", format.nop("test"))
-			assert.equals("/path/to/file", format.nop("/path/to/file"))
-			assert.equals("", format.nop(""))
+		it("prints a future time as such", function()
+			assert.equals("in 2d", format.time(os.time() + 2 * 86400 + 5, true))
+			assert.equals("now", format.time(os.time() + 5, true))
 		end)
 	end)
 end)

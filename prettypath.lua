@@ -4,7 +4,7 @@ local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
 
 local overriden = require("prettypath.override")
-devicons.override(overriden.icons, nil, overriden.aliases)
+devicons.override(overriden.icons, nil, overriden.aliases, overriden.directories)
 
 local stats = {
 	unassigned = {},
@@ -154,6 +154,7 @@ local pretty_path = function(path, user_opts, path_type)
 	stats.total = stats.total + 1
 
 	if wants_stat(parts) then
+		pathinfo.statted = true
 		local filestat, broken = utils.file_stat(pathinfo.path)
 		if filestat == nil then
 			if collect then

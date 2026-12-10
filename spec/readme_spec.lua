@@ -15,7 +15,7 @@ describe("README.md", function()
 	it("documents every format token", function()
 		local utils = require("prettypath.utils")
 		-- every token compile_format accepts: probe the formatter table through a format of each name
-		local names = { "path", "icon", "dir", "name", "score" }
+		local names = { "path", "icon", "dir", "name", "ext", "stem", "score" }
 		for token in pairs(utils.stat_tokens) do
 			names[#names + 1] = token
 		end

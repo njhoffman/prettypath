@@ -78,6 +78,43 @@ end
 
 local color_modes = { always = true, never = true, auto = true, ["256"] = true }
 
+-- --colors names -> opts.colors keys
+local color_names = {
+	dir = "path_dir",
+	path_dir = "path_dir",
+	name = "path_name",
+	path_name = "path_name",
+	missing = "missing",
+	score = "score",
+	date = "date",
+	size = "size",
+}
+
+-- "name:#4489bb,dir:none" merged over opts.colors, in a new table (none: no color)
+local function apply_colors(val, source)
+	local colors = {}
+	for k, v in pairs(opts.colors) do
+		colors[k] = v
+	end
+	for item in val:gmatch("[^,]+") do
+		local name, color = item:match("^%s*([%a_]+):(%S+)%s*$")
+		local hex = color and color:match("^#?(%x%x%x%x%x%x)$")
+		if color_names[name or ""] == nil or not (hex or color == "none") then
+			error(
+				source .. " takes NAME:#RRGGBB or NAME:none (dir, name, missing, score, date, size), not '" .. item .. "'",
+				0
+			)
+		end
+		colors[color_names[name]] = hex and ("#" .. hex:lower()) or nil
+	end
+	opts.colors = colors
+end
+
+-- Apply the environment ($PRETTYPATH_COLORS, as --colors takes it). Like apply_args, only bin calls this.
+local function apply_env()
+	apply_colors(os.getenv("PRETTYPATH_COLORS") or "", "it")
+end
+
 -- the options prettypath/cli.lua describes, by key ("-" and "_" are the same in a name): the arg
 -- placeholder, or false for a flag without a value
 local known, shorts
@@ -144,6 +181,8 @@ local function apply_args(argv)
 				error("--color takes always, never, auto or 256, not '" .. val .. "'", 0)
 			end
 			opts.color = val
+		elseif key == "colors" then
+			apply_colors(val, "--colors")
 		elseif key == "field" then
 			local n = tonumber(val)
 			if n == nil or n == 0 or n ~= math.floor(n) then
@@ -174,5 +213,5 @@ local function apply_args(argv)
 	return opts
 end
 
--- a metatable keeps apply_args out of pairs(opts) (stats.config, deep_extend)
-return setmetatable(opts, { __index = { apply_args = apply_args } })
+-- a metatable keeps apply_args and apply_env out of pairs(opts) (stats.config, deep_extend)
+return setmetatable(opts, { __index = { apply_args = apply_args, apply_env = apply_env } })

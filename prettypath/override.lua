@@ -1,10 +1,17 @@
--- Icon overrides, merged over iconmap.lua (devicons.override). Three tables, applied in order:
+-- Icon overrides, merged over iconmap.lua (devicons.override). Four tables, applied in order:
 --   icons:   overrides generated from nvim-web-devicons and friends
 --   custom:  hand-picked entries; applied after icons, so they win over a generated entry for the same key
+--   directories: directory name -> its folder glyph
 --   aliases: extension or name -> the key of an existing entry whose icon and color it reuses (resolved
 --            last, against the merged table), for types without an icon of their own
 local custom =
   {
+    ['f90'] = {
+      icon = '󱈚',
+      color = '#734f96',
+      cterm_color = '97',
+      name = 'Fortran',
+    },
     ['rockspec'] = {
       icon = '',
       color = '#f34436',
@@ -2153,6 +2160,79 @@ local aliases = {
   ['.gitkeep'] = '.gitignore',
   ['cheat'] = 'md',
   ['bats'] = 'bash',
+  -- python: cython sources, type markers, wheels and their metadata
+  ['pyx'] = 'py',
+  ['pxd'] = 'py',
+  ['pxi'] = 'py',
+  ['typed'] = 'py',
+  ['whl'] = 'zip',
+  ['WHEEL'] = 'txt',
+  ['RECORD'] = 'txt',
+  ['METADATA'] = 'txt',
+  -- fortran (f90 is a custom entry)
+  ['f'] = 'f90',
+  ['f95'] = 'f90',
+  ['f03'] = 'f90',
+  ['f08'] = 'f90',
+  ['for'] = 'f90',
+  -- arrays and matrices
+  ['npy'] = 'db',
+  ['npz'] = 'db',
+  ['mat'] = 'db',
+  ['sav'] = 'db',
+  ['vcxproj'] = 'sln',
+  ['enc'] = 'lock',
+  ['stdout'] = 'log',
+  ['stderr'] = 'log',
+  ['justfile'] = 'makefile',
+  ['.justfile'] = 'makefile',
+  ['go.mod'] = 'go',
+  ['go.sum'] = 'go',
+}
+
+-- directories: name (lowercase; matched without case) -> its folder glyph, in the folder icon's color
+local directories = {
+  ['.git'] = '',
+  ['.github'] = '',
+  ['node_modules'] = '',
+  ['.config'] = '',
+  ['config'] = '',
+  ['etc'] = '',
+  ['downloads'] = '󰉍',
+  ['pictures'] = '󰉏',
+  ['images'] = '󰉏',
+  ['img'] = '󰉏',
+  ['screenshots'] = '󰉏',
+  ['icons'] = '󰉏',
+  ['assets'] = '󰉏',
+  ['music'] = '󱍙',
+  ['videos'] = '󱧺',
+  ['movies'] = '󱧺',
+  ['docs'] = '󰲂',
+  ['doc'] = '󰲂',
+  ['documents'] = '󰲂',
+  ['.ssh'] = '󰢬',
+  ['.gnupg'] = '󰢬',
+  ['build'] = '󱧼',
+  ['dist'] = '󱧼',
+  ['target'] = '󱧼',
+  ['out'] = '󱧼',
+  ['test'] = '󱥾',
+  ['tests'] = '󱥾',
+  ['spec'] = '󱥾',
+  ['__tests__'] = '󱥾',
+  ['bin'] = '󱁿',
+  ['scripts'] = '󱁿',
+  ['.vscode'] = '󱁿',
+  ['.claude'] = '󱁿',
+  ['src'] = '󱧶',
+  ['lib'] = '󱧶',
+  ['tmp'] = '󰪺',
+  ['.cache'] = '󰪺',
+  ['cache'] = '󰪺',
+  ['vendor'] = '󰛫',
+  ['third_party'] = '󰛫',
+  ['trash'] = '󰉘',
 }
 
 -- custom over icons: a hand-picked entry wins
@@ -2163,4 +2243,5 @@ end
 return {
   icons = icons,
   aliases = aliases,
+  directories = directories,
 }

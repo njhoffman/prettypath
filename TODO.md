@@ -66,22 +66,22 @@ Reviewed: 2026-12-10
 
 ## 8. Features
 
-- [~] **Colors from the command line or environment** (p2) [feature] (added 2026-12-10) opts.colors can only be changed by editing opts.lua.
+- [x] **Colors from the command line or environment** (p2) [feature] (added 2026-12-10) (done 2026-12-10 16:27) opts.colors can only be changed by editing opts.lua.
       The defaults are dark blues (`#334455` for missing is hard to read on a dark background, unreadable on
       some themes). Add `--colors=name:#4489bb,dir:#556789,...` (fzf's syntax), and perhaps PRETTYPATH_OPTS.
-- [~] **Icons for special directories** (p2) [feature] (added 2026-12-10) every directory gets the same folder icon.
+- [x] **Icons for special directories** (p2) [feature] (added 2026-12-10) (done 2026-12-10 16:27) every directory gets the same folder icon.
       match_icon never looks at a directory's name, though iconmap has entries such as `node_modules`. Add a
       directory table (.git, node_modules, src, test, docs, .config, Downloads, ...) consulted before "/".
-- [~] **Escape control characters in names** (p3) [feature] (added 2026-12-10) a filename with ESC in it is printed raw.
+- [x] **Escape control characters in names** (p3) [feature] (added 2026-12-10) (done 2026-12-10 16:27) a filename with ESC in it is printed raw.
       Such a name can recolor or drive the terminal, and a CR from a CRLF list gives the default icon. Show
       control characters as `?` (as ls does) in %name% and %dir%, keep %path% exact; drop a trailing CR.
-- [~] **Icons for common unassigned types** (p3) [feature] (added 2026-12-10) `make icon-report` over ~/ghq/.../njhoffman: 88% assigned.
+- [x] **Icons for common unassigned types** (p3) [feature] (added 2026-12-10) (done 2026-12-10 16:27) `make icon-report` over ~/ghq/.../njhoffman: 88% assigned.
       9195 of 80709 files had none: Python packaging (WHEEL, RECORD, METADATA, .pyx, .pxd, .whl), Fortran
       (.f90, .f), .npy, .mat, .vcxproj; also Justfile, not in the table at all. Add aliases in override.lua.
-- [~] **Column width in tokens** (p3) [feature] (added 2026-12-10) sizes and dates do not line up.
+- [x] **Column width in tokens** (p3) [feature] (added 2026-12-10) (done 2026-12-10 16:27) sizes and dates do not line up.
       `%size:8%` (right-aligned; negative for left) would pad by display width before coloring, so metadata
       lists read as columns without an awk or `column` step that miscounts the escapes.
-- [~] **More tokens** (p3) [feature] (added 2026-12-10) `%ext%`, `%stem%`, `%mode%` (rwx), `%owner%` and `%target%` (a symlink's).
+- [x] **More tokens** (p3) [feature] (added 2026-12-10) (done 2026-12-10 16:27) `%ext%`, `%stem%`, `%mode%` (rwx), `%owner%` and `%target%` (a symlink's).
       The stat already holds mode and uid. Dirs could also print `-` for %size%, not the inode's.
 
 ## 9. Cleanup and docs

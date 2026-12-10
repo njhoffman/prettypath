@@ -77,7 +77,7 @@ describe("zsh completion", function()
 		if skip_without_zsh() then
 			return
 		end
-		assert.are.same({ "--color" }, complete("prettypath --co"))
+		assert.are.same({ "--color", "--colors" }, complete("prettypath --co"))
 		local all = complete("prettypath -")
 		for _, want in ipairs({ "--base", "--dirs", "--field", "--format", "--null", "-0", "--help", "-h" }) do
 			assert.is_true(contains(all, want), want)
@@ -104,7 +104,7 @@ describe("zsh completion", function()
 		if skip_without_zsh() then
 			return
 		end
-		assert.are.same({ "--color" }, complete("prettypath -0 --co"))
+		assert.are.same({ "--color", "--colors" }, complete("prettypath -0 --co"))
 		assert.is_false(contains(complete("prettypath -0 -"), "--null"))
 		assert.are.same({}, complete("prettypath --help --co"))
 	end)

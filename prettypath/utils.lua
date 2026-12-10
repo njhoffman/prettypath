@@ -7,6 +7,80 @@ local function time_format()
 	return require("prettypath.opts").time_format
 end
 
+-- a name as it may be printed: control characters (an ESC would drive the terminal, a tab break a column) as
+-- "?", as ls does. Newlines stay: a name has one only with --null, where the record keeps it.
+local function printable(s)
+	if not s:find("[%z\1-\9\11-\31\127\194]") then
+		return s
+	end
+	-- C1 controls (U+0080 to U+009F) are two bytes in UTF-8
+	return (s:gsub("[%z\1-\9\11-\31\127]", "?"):gsub("\194[\128-\159]", "?"))
+end
+
+-- "lua" and "init" for "init.lua"; a dotfile or a directory has no extension
+local function split_ext(p)
+	local stem, ext
+	if p.type ~= "directory" then
+		stem, ext = p.name:match("^(.+)%.([^.]+)$")
+	end
+	return stem or p.name, ext or ""
+end
+
+-- 10 characters as in ls -l: drwxr-xr-x
+local type_chars = { directory = "d", link = "l", char = "c", block = "b", fifo = "p", socket = "s" }
+local function mode_string(mode, kind)
+	if mode == nil then
+		return nil
+	end
+	local function bit(n)
+		return math.floor(mode / n) % 2 == 1
+	end
+	local out = { type_chars[kind] or "-" }
+	for i, who in ipairs({ 64, 8, 1 }) do
+		-- setuid, setgid, sticky in the owner's, group's and others' x
+		local special = bit(({ 2048, 1024, 512 })[i])
+		local letter = i == 3 and "t" or "s"
+		out[#out + 1] = bit(who * 4) and "r" or "-"
+		out[#out + 1] = bit(who * 2) and "w" or "-"
+		if special then
+			out[#out + 1] = bit(who) and letter or letter:upper()
+		else
+			out[#out + 1] = bit(who) and "x" or "-"
+		end
+	end
+	return table.concat(out)
+end
+
+-- uid -> user name, from /etc/passwd (read once); the number for one not listed there
+local users
+local function user_name(uid)
+	if uid == nil then
+		return nil
+	end
+	if users == nil then
+		users = {}
+		local f = io.open("/etc/passwd")
+		if f then
+			for line in f:lines() do
+				local name, id = line:match("^([^:]*):[^:]*:(%d+):")
+				if name then
+					users[tonumber(id)] = users[tonumber(id)] or name
+				end
+			end
+			f:close()
+		end
+	end
+	return users[uid] or tostring(uid)
+end
+
+-- a symlink's target; "" for anything else, nil for a path that is missing or was not stat'ed
+local function link_target(p)
+	if not p.statted then
+		return nil
+	end
+	return uv.fs_readlink(p.path) or (not p.missing and "" or nil)
+end
+
 -- %token% -> function(pathinfo); built on first use (color requires opts, which requires this module)
 local token_formatters
 local function formatters()
@@ -25,13 +99,31 @@ local function formatters()
 			return color.icon(p.icon_data, p.missing)
 		end,
 		dir = function(p)
-			return color.dir(p.dir, p.missing)
+			return color.dir(printable(p.dir), p.missing)
 		end,
 		name = function(p)
-			return color.name(p.name, p.missing)
+			return color.name(printable(p.name), p.missing)
+		end,
+		ext = function(p)
+			local _, ext = split_ext(p)
+			return color.name(printable(ext), p.missing)
+		end,
+		stem = function(p)
+			return color.name(printable((split_ext(p))), p.missing)
+		end,
+		mode = function(p)
+			return color.date(mode_string(p.mode, p.stat_type) or format.NONE)
+		end,
+		owner = function(p)
+			return color.date(user_name(p.uid) or format.NONE)
+		end,
+		target = function(p)
+			local target = link_target(p)
+			return target and color.dir(printable(target), p.missing) or color.date(format.NONE)
 		end,
 		size = function(p)
-			return color.size(format.size(p.size))
+			-- a directory's own size says nothing about what is in it
+			return color.size(format.size(p.stat_type ~= "directory" and p.size or nil))
 		end,
 		access = function(p)
 			return color.date(format.time(p.atime, false, time_format()))
@@ -80,11 +172,14 @@ M.file_stat = function(path)
 		btime = birth and birth.sec > 0 and birth.sec or stat.ctime.sec,
 		size = stat.size,
 		type = stat.type,
+		mode = stat.mode,
+		uid = stat.uid,
 	}
 end
 
 -- M.compile_format(fmt): the format as a list of literal strings and token functions, compiled once per
--- format. Only %name% (lowercase letters and _) is a token; any other text, "%" included, is literal.
+-- format. Only %name% (lowercase letters and _) is a token, or %name:8% for one padded to 8 columns (the text
+-- at the right; %name:-8% at the left); any other text, "%" included, is literal.
 -- An unknown token is an error. parts.needs_stat is true when a token reads file metadata, parts.needs_score
 -- when the format shows %score%.
 local stat_tokens = {
@@ -95,17 +190,69 @@ local stat_tokens = {
 	access_ago = true,
 	mod_ago = true,
 	create_ago = true,
+	mode = true,
+	owner = true,
+	target = true,
 }
 M.stat_tokens = stat_tokens
 local compiled = {}
+
+-- columns a character takes: 0 (combining marks, joiners), 2 (CJK, emoji) or 1
+local function char_width(c)
+	if (c >= 0x300 and c <= 0x36F) or (c >= 0x200B and c <= 0x200D) or (c >= 0xFE00 and c <= 0xFE0F) then
+		return 0
+	end
+	local wide = (c >= 0x1100 and c <= 0x115F)
+		or (c >= 0x2E80 and c <= 0xA4CF and c ~= 0x303F)
+		or (c >= 0xAC00 and c <= 0xD7A3)
+		or (c >= 0xF900 and c <= 0xFAFF)
+		or (c >= 0xFE30 and c <= 0xFE6F)
+		or (c >= 0xFF00 and c <= 0xFF60)
+		or (c >= 0xFFE0 and c <= 0xFFE6)
+		or (c >= 0x1F300 and c <= 0x1F64F)
+		or (c >= 0x1F900 and c <= 0x1F9FF)
+		or (c >= 0x20000 and c <= 0x3FFFD)
+	return wide and 2 or 1
+end
+
+-- M.display_width(text): the columns text takes in a terminal, color escapes not counted
+M.display_width = function(text)
+	text = text:gsub("\27%[[%d;]*m", "")
+	if not text:find("[\128-\255]") then
+		return #text
+	end
+	local width = 0
+	for char in text:gmatch("[^\128-\191][\128-\191]*") do
+		local b = char:byte()
+		local c = b < 0x80 and b or b < 0xE0 and b % 0x20 or b < 0xF0 and b % 0x10 or b % 0x08
+		for i = 2, #char do
+			c = c * 64 + char:byte(i) % 64
+		end
+		width = width + char_width(c)
+	end
+	return width
+end
+
+-- a token function whose text is padded to width columns (negative: on the right); longer text is kept whole
+local function padded(fn, width)
+	return function(p)
+		local text = tostring(fn(p) or "")
+		local pad = string.rep(" ", math.abs(width) - M.display_width(text))
+		return width < 0 and text .. pad or pad .. text
+	end
+end
 M.compile_format = function(fmt)
 	if compiled[fmt] then
 		return compiled[fmt]
 	end
 	local fns = formatters()
-	local parts, pos = {}, 1
+	local parts, pos, from = {}, 1, 1
 	while true do
-		local s, e, token = fmt:find("%%([a-z_]+)%%", pos)
+		local s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*)%%", from)
+		-- "%size-5%" or "%size:%" is not a token: look again after its first "%"
+		while s ~= nil and spec ~= "" and not spec:match("^:%-?%d%d?%d?$") do
+			s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*)%%", s + 1)
+		end
 		if s == nil then
 			break
 		end
@@ -115,13 +262,14 @@ M.compile_format = function(fmt)
 		if s > pos then
 			parts[#parts + 1] = fmt:sub(pos, s - 1)
 		end
-		parts[#parts + 1] = fns[token]
+		local width = tonumber(spec:sub(2))
+		parts[#parts + 1] = width and padded(fns[token], width) or fns[token]
 		if stat_tokens[token] then
 			parts.needs_stat = true
 		elseif token == "score" then
 			parts.needs_score = true
 		end
-		pos = e + 1
+		pos, from = e + 1, e + 1
 	end
 	if pos <= #fmt then
 		parts[#parts + 1] = fmt:sub(pos)

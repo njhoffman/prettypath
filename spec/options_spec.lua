@@ -256,7 +256,7 @@ describe("help and completion", function()
 		}, "\n")
 		local out = run("bash -c " .. sh_quote(driver))
 		os.remove(f)
-		assert.are.same({ "--color=", "auto", "auto true false", "zsh", "--field=" }, out_lines(out))
+		assert.are.same({ "--color= --colors=", "auto", "auto true false", "zsh", "--field=" }, out_lines(out))
 	end)
 
 	it("rejects an unknown or missing shell", function()
@@ -327,7 +327,10 @@ describe("argument checking", function()
 		end
 		for _, o in ipairs(require("prettypath.cli").options) do
 			if o.name ~= "help" and o.name ~= "version" then
-				local val = o.values and o.values[1] or (o.arg == "N" and "1") or (o.arg and "x")
+				local val = o.values and o.values[1]
+					or (o.arg == "N" and "1")
+					or (o.arg == "SPEC" and "name:#ffffff")
+					or (o.arg and "x")
 				local a = "--" .. o.name .. (val and ("=" .. val) or "")
 				assert.has_no.errors(function()
 					opts.apply_args({ a })

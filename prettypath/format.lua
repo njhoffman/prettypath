@@ -84,4 +84,5 @@ end
 return {
 	time = format_time,
 	size = format_size,
+	NONE = NONE,
 }

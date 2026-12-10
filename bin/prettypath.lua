@@ -40,6 +40,13 @@ local prettypath = require("prettypath")
 local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
 
+-- PRETTYPATH_COLORS first, so --colors wins over it; a bad one is only a warning (it may be exported for
+-- programs that run prettypath for their lists)
+local ok_env, env_err = pcall(opts.apply_env)
+if not ok_env then
+	io.stderr:write("prettypath: PRETTYPATH_COLORS ignored: " .. tostring(env_err) .. "\n")
+end
+
 -- a bad option or format fails once, up front, instead of on every line
 local ok_args, args_err = pcall(opts.apply_args, arg)
 local ok_format, format_err = true, nil
@@ -104,6 +111,10 @@ local function check_write(ok, err, errno)
 end
 
 for line in records() do
+	-- a CRLF list (from Windows) ends its lines in CR; with --null a record is exact
+	if not opts.null and line:byte(-1) == 13 then
+		line = line:sub(1, -2)
+	end
 	local ok, out = pcall(prettypath.pretty_line, line)
 	if not ok then
 		-- never drop a record: a consumer pairing output with input relies on one record per path

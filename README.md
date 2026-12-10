@@ -49,6 +49,7 @@ prettypath completion bash|zsh|fish
 | `--line-buffered` | Flush after every record, so a consumer on a slow source shows rows as they come |
 | `--time_format=FORMAT` | strftime format for `%access%`, `%mod%` and `%create%` (default `%x %X`, the locale's date and time; `%F %R` gives `2026-11-10 17:45`) |
 | `-0`, `--null` | Records are separated by NUL, in and out (`fd -0`, `find -print0`, `fzf --read0`) |
+| `--colors=SPEC` | Change colors: `NAME:#RRGGBB` or `NAME:none`, comma-separated, as in `--colors=name:#a9b665,dir:none`. Names: `dir`, `name`, `missing`, `score`, `date`, `size`. `$PRETTYPATH_COLORS` takes the same, and `--colors` wins over it |
 | `--color=MODE` | `always` (the default), `never`, `auto` (only when stdout is a terminal) or `256` (xterm-256 colors for terminals without truecolor). `NO_COLOR` makes the default `never`; an explicit `--color` wins. Icons are printed either way |
 
 Flags can be given bare (`--dirs`) or with a value (`--dirs=false`), and `-` and `_` are the same in option
@@ -63,15 +64,23 @@ invalid value exits with status 2 and a message before any input is read.
 | `%icon%` | The icon, colored, with its trailing space |
 | `%dir%` | The directory part, colored; under `$HOME` it starts with `~` (`$HOME` itself shows as `~`), under `--base` it is relative |
 | `%name%` | The file name, colored |
+| `%ext%`, `%stem%` | The file name's extension (`lua`) and the name without it; a dotfile or a directory has no extension |
 | `%score%` | A score read from the start of the line, for ranked lists: before an absolute path always (`12.5 /path`), before a relative one when the format shows `%score%` (`3 src/a.lua`) |
-| `%size%` | File size, human-readable, in `colors.size` |
+| `%size%` | File size, human-readable, in `colors.size`; `-` for a directory |
+| `%mode%` | Type and permissions as in `ls -l` (`-rw-r--r--`), in `colors.date` |
+| `%owner%` | The owner's user name, in `colors.date` |
+| `%target%` | A symlink's target; empty for other files |
 | `%access%`, `%mod%`, `%create%` | Access, modification and creation times (`--time_format`), in `colors.date` |
 | `%access_ago%`, `%mod_ago%`, `%create_ago%` | The same times, relative (`3h ago`) |
 
-Only `%name%`-shaped tokens are read; other text, `%` included, is printed as is. The size and date tokens
-print a dimmed `-` for a missing file or with `--stat_file=false`. With a stat, a symlink whose target is
+A token with a width is padded to that many columns, its text at the right (`%size:8%`) or the left
+(`%name:-30%`); longer text is kept whole.
+
+Only `%name%`-shaped tokens are read; other text, `%` included, is printed as is. The tokens from
+`%size%` on print a dimmed `-` for a missing file or with `--stat_file=false`. With a stat, a symlink whose target is
 gone gets a broken-link icon. A trailing `/` marks a directory, and an empty line
-stays empty.
+stays empty. Control characters in names are shown as `?` in `%dir%` and `%name%` (`%path%` is exact), and the CR
+of a CRLF list is dropped; use `-0` for names that end in one.
 
 ### Examples
 
@@ -109,7 +118,8 @@ Icons come from `prettypath/iconmap.lua` (generated from nvim-web-devicons) with
 ['rockspec'] = { icon = '', color = '#f34436', cterm_color = '203', name = 'rockspec' },
 ```
 
-Keys are extensions (`lua`) or whole file names (`Makefile`, `.gitignore`). `color` is used for truecolor
+Keys are extensions (`lua`) or whole file names (`Makefile`, `.gitignore`), tried as written and then in
+lowercase. `directories` maps directory names to folder glyphs. `color` is used for truecolor
 output and `cterm_color` for `--color=256`. `make icon-report DIRS="~/src ~/.config"` lists the most common
 types under those directories that still have no icon.
 

@@ -13,7 +13,7 @@ M.options = {
 	{ name = "format", arg = "FORMAT", desc = { "Output format string (default: %path% %icon% %dir%%name%)" } },
 	{ name = "stat_file", arg = "MODE", values = { "auto", "true", "false" }, desc = {
 		"Stat each file: auto (only when the format has a metadata",
-		"token: size, access, mod, create and their _ago forms),",
+		"token: size, mode, owner, target and the times),",
 		"true (always; also dims missing files) or false (default: auto)",
 	} },
 	{ name = "output_stats", arg = "BOOL", values = { "true", "false" },
@@ -50,6 +50,11 @@ M.options = {
 		"are kept either way (default: always, or never when NO_COLOR",
 		"is set)",
 	} },
+	{ name = "colors", arg = "SPEC", desc = {
+		"Change colors: NAME:#RRGGBB or NAME:none, comma-separated;",
+		"names: dir, name, missing, score, date, size (also read",
+		"from $PRETTYPATH_COLORS, which --colors wins over)",
+	} },
 }
 
 local tokens = [[
@@ -58,15 +63,21 @@ Format Tokens:
   %icon%        Devicon with color
   %dir%         Directory portion (colorized)
   %name%        Filename portion (colorized)
+  %ext%         Extension of the filename ("lua")
+  %stem%        Filename without its extension
   %score%       Numeric score (for ranked results)
-  %size%        File size (human-readable)
+  %size%        File size (human-readable; "-" for a directory)
+  %mode%        Type and permissions, as in ls -l
+  %owner%       Owner (user name)
+  %target%      A symlink's target (empty for other files)
   %access%      Last access time
   %mod%         Last modification time
   %create%      Creation time
   %access_ago%  Last access (relative, e.g. "2h ago")
   %mod_ago%     Last modification (relative)
   %create_ago%  Creation time (relative)
-  (the metadata tokens print "-" for a missing file or with --stat_file=false)
+  (the tokens from %size% on print "-" for a missing file or with --stat_file=false)
+  %size:8% pads a token to 8 columns, right-aligned; %name:-20% left-aligned
 
 Examples:
   find . -type f | prettypath

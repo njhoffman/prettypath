@@ -29,6 +29,13 @@ describe("install-launcher", function()
 	local real_lua = io.popen("command -v lua"):read("*l")
 	local dir, launcher, record
 
+	local function script_file(path, body)
+		local f = io.open(path, "w")
+		f:write("#!/bin/sh\n" .. body .. "\n")
+		f:close()
+		run("chmod +x " .. sh_quote(path))
+	end
+
 	-- an interpreter that records its name and then runs the real lua
 	local function fake_lua(path, name)
 		local f = io.open(path, "w")
@@ -39,7 +46,9 @@ describe("install-launcher", function()
 
 	local function generate(script, fallback)
 		return run(
-			"bash scripts/install-launcher.sh "
+			"PATH="
+				.. sh_quote(dir .. "/lua:" .. os.getenv("PATH"))
+				.. " bash scripts/install-launcher.sh "
 				.. table.concat({ sh_quote(launcher), sh_quote(cwd), sh_quote(cwd), sh_quote(script), sh_quote(fallback) }, " ")
 		)
 	end
@@ -55,6 +64,9 @@ describe("install-launcher", function()
 		fake_lua(dir .. "/fallback-lua", "fallback")
 		fake_lua(dir .. "/path/luajit", "luajit")
 		fake_lua(dir .. "/override-lua", "override")
+		-- the `lua` generate() finds: not a LuaJIT
+		run("mkdir -p " .. sh_quote(dir .. "/lua"))
+		script_file(dir .. "/lua/lua", "exit 1")
 	end)
 
 	after_each(function()
@@ -89,6 +101,20 @@ describe("install-launcher", function()
 		assert.are.equal("luajit\nfallback\noverride\n", read(record))
 	end)
 
+	it("uses a LuaJIT installed as lua when there is no luajit", function()
+		-- stands for a LuaJIT: passes the installer's probe (-e) and records its runs
+		script_file(dir .. "/lua/lua", '[ "$1" = -e ] && exit 0; echo jit-lua >> ' .. sh_quote(record))
+		generate(cwd .. "/bin/prettypath.lua", dir .. "/fallback-lua")
+		run("mkdir -p " .. sh_quote(dir .. "/empty"))
+		local no_jit = "PATH=" .. sh_quote(dir .. "/empty") .. " "
+		run(no_jit .. sh_quote(launcher) .. " --version")
+		run("PATH=" .. sh_quote(dir .. "/path:" .. os.getenv("PATH")) .. " " .. sh_quote(launcher) .. " --version")
+		-- gone since: the fallback
+		os.remove(dir .. "/lua/lua")
+		run(no_jit .. sh_quote(launcher) .. " --version")
+		assert.are.equal("jit-lua\nluajit\nfallback\n", read(record))
+	end)
+
 	it("keeps a caller's LUA_PATH after its own", function()
 		generate(cwd .. "/bin/prettypath.lua", dir .. "/fallback-lua")
 		local text = read(launcher)
@@ -104,5 +130,29 @@ describe("install-launcher", function()
 		assert.are.equal(1, code)
 		assert.is_truthy(err:match("no script"))
 		assert.is_nil(read(launcher))
+	end)
+end)
+
+describe("just install-check", function()
+	it("passes only for this checkout's version", function()
+		if read("Justfile") == nil or select(3, run("command -v just")) ~= 0 then
+			pending("just not installed")
+			return
+		end
+		local function check(version)
+			local bin = os.tmpname()
+			local f = io.open(bin, "w")
+			f:write("#!/bin/sh\necho '" .. version .. "'\n")
+			f:close()
+			run("chmod +x " .. bin)
+			local _, _, code = run("PRETTYPATH_BIN=" .. bin .. " just install-check")
+			os.remove(bin)
+			return code
+		end
+		local current = run("${LUA:-lua} bin/prettypath.lua --version"):gsub("\n$", "")
+		assert.are.equal(0, check(current))
+		assert.are_not.equal(0, check("prettypath 0.1.0"))
+		assert.are_not.equal(0, check(""))
+		assert.are_not.equal(0, (select(3, run("PRETTYPATH_BIN=/nonexistent/x just install-check"))))
 	end)
 end)

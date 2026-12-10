@@ -20,15 +20,15 @@ Reviewed: 2026-12-10
       without it. spec/records_spec.lua:124 (newest CHANGELOG version == `--version`) fails, the only failure
       in the suite, and every CI run since v0.9.0 has failed. Callers compare `--version`, so it matters
       outside the specs too. Fix: bump it in the next release (0.9.1), and run `make test` before tagging.
-- [~] **install-check passes on an outdated install** (p2) [bug] (added 2026-12-10) it checks that a launcher and a rock exist, not which.
+- [x] **install-check passes on an outdated install** (p2) [bug] (added 2026-12-10) (done 2026-12-10 16:25) it checks that a launcher and a rock exist, not which.
       Justfile's recipe is what `deploy --with repos` uses to decide on a reinstall, so a host with any older
       prettypath never gets the new one. Compare the installed `prettypath --version` with the checkout's
       (needs the item above first), which also catches a launcher that no longer runs.
-- [~] **Launcher misses a LuaJIT installed as `lua`** (p3) [perf] (added 2026-12-10) it only looks for a command named `luajit`.
+- [x] **Launcher misses a LuaJIT installed as `lua`** (p3) [perf] (added 2026-12-10) (done 2026-12-10 16:25) it only looks for a command named `luajit`.
       On this machine `lua` (~/.local/bin/lua) is LuaJIT 2.1 and there is no `luajit`, so the installed
       prettypath runs under lua5.1 at about half the speed. Have scripts/install-launcher.sh probe `lua`
       for the `jit` global at install time. `make test` also runs whichever `lua` comes first on PATH.
-- [~] **just has no lint recipe, and test skips test-progress** (p3) [chore] (added 2026-12-10) `just test` is a plain `make test`.
+- [x] **just has no lint recipe, and test skips test-progress** (p3) [chore] (added 2026-12-10) (done 2026-12-10 16:25) `just test` is a plain `make test`.
       Add `just lint` (`make check`) and run tests through `test-progress run --`.
 
 ## 7. Bugs

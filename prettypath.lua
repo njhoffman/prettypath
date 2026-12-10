@@ -117,6 +117,7 @@ local pretty_path = function(path, user_opts, path_type)
 	local pathinfo = parse_path(path, path_type, parts.needs_score)
 	-- the path lists are only reported by --output_stats; skip them otherwise (a long run would keep them all)
 	local collect = opts.output_stats == true
+	stats.total = stats.total + 1
 
 	if wants_stat(parts) then
 		local filestat, broken = utils.file_stat(pathinfo.path)
@@ -127,7 +128,6 @@ local pretty_path = function(path, user_opts, path_type)
 			pathinfo.missing = true
 			pathinfo.broken = broken
 		else
-			stats.total = stats.total + 1
 			for name, val in pairs(filestat) do
 				if name ~= "type" then
 					pathinfo[name] = val
@@ -139,8 +139,6 @@ local pretty_path = function(path, user_opts, path_type)
 				pathinfo.type = "directory"
 			end
 		end
-	else
-		stats.total = stats.total + 1
 	end
 
 	-- a broken symlink gets its own icon (drawn in the missing color, like any missing path)

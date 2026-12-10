@@ -38,7 +38,7 @@ Reviewed: 2026-12-10
       singulars have no number: a 60-second-old file prints `m ago`, an hour `h ago` (checked). Use `mo` for
       months and `1m ago` / `1h ago`. A time in the future prints `now`; decide whether that is wanted.
       The specs cannot catch it: format_spec accepts `match("10") or match("m")`. Assert exact strings.
-- [~] **--output_stats counts are wrong with missing files** (p2) [bug] (added 2026-12-10) the percentage can go negative (-200% seen).
+- [x] **--output_stats counts are wrong with missing files** (p2) [bug] (added 2026-12-10) (done 2026-12-10 16:21) the percentage can go negative (-200% seen).
       prettypath.lua:121-144 adds to `stats.total` only when the stat succeeds, but `unassigned` includes
       missing paths: 3 missing and 1 found printed Total 1, Percentage -200%, and an Average 4x too high.
       Count every path in total.

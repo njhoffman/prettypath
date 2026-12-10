@@ -65,7 +65,7 @@ invalid value exits with status 2 and a message before any input is read.
 | `%name%` | The file name, colored |
 | `%score%` | A score read from the start of the line, for ranked lists: before an absolute path always (`12.5 /path`), before a relative one when the format shows `%score%` (`3 src/a.lua`) |
 | `%size%` | File size, human-readable, in `colors.size` |
-| `%access%`, `%mod%`, `%create%` | Access, modification and change times (`--time_format`), in `colors.date` |
+| `%access%`, `%mod%`, `%create%` | Access, modification and creation times (`--time_format`), in `colors.date` |
 | `%access_ago%`, `%mod_ago%`, `%create_ago%` | The same times, relative (`3h ago`) |
 
 Only `%name%`-shaped tokens are read; other text, `%` included, is printed as is. The size and date tokens

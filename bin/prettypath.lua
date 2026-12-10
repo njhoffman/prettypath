@@ -92,6 +92,17 @@ local flush = opts.line_buffered == true
 local uv = require("luv")
 local start_ns = uv.hrtime()
 local warned = false
+-- a failed write: a closed pipe (EPIPE: fzf exited, head) ends the run quietly, anything else (a full disk)
+-- is an error
+local EPIPE = 32
+local function check_write(ok, err, errno)
+	if not ok and errno ~= EPIPE then
+		io.stderr:write("prettypath: write error: " .. tostring(err) .. "\n")
+		os.exit(1)
+	end
+	return ok
+end
+
 for line in records() do
 	local ok, out = pcall(prettypath.pretty_line, line)
 	if not ok then
@@ -102,11 +113,12 @@ for line in records() do
 		end
 		out = line
 	end
-	-- a closed pipe (fzf exited, head) ends the run quietly
-	if not io.write(out, sep) or (flush and not io.stdout:flush()) then
+	if not check_write(io.write(out, sep)) or (flush and not check_write(io.stdout:flush())) then
 		break
 	end
 end
+
+check_write(io.stdout:flush())
 
 -- the report goes to stderr, so a pipeline (prettypath --output_stats | fzf) keeps only the paths
 if opts.output_stats == true then

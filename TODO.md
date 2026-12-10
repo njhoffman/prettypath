@@ -42,13 +42,13 @@ Reviewed: 2026-12-10
       prettypath.lua:121-144 adds to `stats.total` only when the stat succeeds, but `unassigned` includes
       missing paths: 3 missing and 1 found printed Total 1, Percentage -200%, and an Average 4x too high.
       Count every path in total.
-- [~] **%create% is the change time, documented as creation** (p2) [bug] (added 2026-12-10) `--help` says "Creation time", README "change".
+- [x] **%create% is the change time, documented as creation** (p2) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `--help` says "Creation time", README "change".
       utils.file_stat reads `stat.ctime`, which a chmod or rename updates. luv's fs_stat also returns
       `birthtime`: use it (falling back to ctime where the filesystem has none), or fix the help text.
-- [~] **Icon lookup is case-sensitive** (p2) [bug] (added 2026-12-10) `x.JPG` and `notes.MD` get the default icon.
+- [x] **Icon lookup is case-sensitive** (p2) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `x.JPG` and `notes.MD` get the default icon.
       devicons.match_icon tries the exact name and extension only, so camera and Windows files miss. Fall
       back to the lowercased name, then extension; exact entries (`R`, `Makefile`) must still win.
-- [~] **Write errors exit 0** (p3) [bug] (added 2026-12-10) `prettypath > /dev/full` loses all its output and reports success.
+- [x] **Write errors exit 0** (p3) [bug] (added 2026-12-10) (done 2026-12-10 16:23) `prettypath > /dev/full` loses all its output and reports success.
       bin/prettypath.lua treats any failed `io.write` as a closed pipe, and nothing checks the final flush.
       Flush at the end and exit 1 with a message on any error but EPIPE.
 - [~] **--base takes only the literal prefix** (p3) [bug] (added 2026-12-10) `--base=./src` and `--base=.` match nothing.

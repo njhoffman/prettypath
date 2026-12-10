@@ -40,7 +40,7 @@ local function formatters()
 			return color.date(format.time(p.mtime, false, time_format()))
 		end,
 		create = function(p)
-			return color.date(format.time(p.ctime, false, time_format()))
+			return color.date(format.time(p.btime, false, time_format()))
 		end,
 		access_ago = function(p)
 			return color.date(format.time(p.atime, true))
@@ -49,7 +49,7 @@ local function formatters()
 			return color.date(format.time(p.mtime, true))
 		end,
 		create_ago = function(p)
-			return color.date(format.time(p.ctime, true))
+			return color.date(format.time(p.btime, true))
 		end,
 	}
 	return token_formatters
@@ -57,8 +57,8 @@ end
 
 local M = {}
 
--- M.file_stat(path): mtime, ctime, atime, size and type, or nil and true for a broken symlink (nil and
--- false for a path that does not exist)
+-- M.file_stat(path): mtime, ctime, atime, btime (birth; the ctime where the filesystem keeps none), size
+-- and type, or nil and true for a broken symlink (nil and false for any other path that cannot be read)
 M.file_stat = function(path)
 	-- luarocks install luv
 	local stat = uv.fs_stat(path)
@@ -68,10 +68,12 @@ M.file_stat = function(path)
 		local link = uv.fs_lstat(path)
 		return nil, link ~= nil and link.type == "link"
 	end
+	local birth = stat.birthtime
 	return {
 		mtime = stat.mtime.sec,
 		ctime = stat.ctime.sec,
 		atime = stat.atime.sec,
+		btime = birth and birth.sec > 0 and birth.sec or stat.ctime.sec,
 		size = stat.size,
 		type = stat.type,
 	}

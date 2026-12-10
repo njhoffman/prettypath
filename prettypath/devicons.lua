@@ -19,12 +19,18 @@ local override = function(icons, filetypes, aliases)
 end
 
 local match_icon = function(name, path_type)
-	local icon_data = iconmap.icons["/"]
-	if path_type ~= "directory" then
-		local ext = name:match("^.*%.(.*)$") or ""
-		icon_data = iconmap.icons[name] or iconmap.icons[ext] or iconmap.icons[""]
+	local icons = iconmap.icons
+	if path_type == "directory" then
+		return icons["/"]
 	end
-	return icon_data
+	local ext = name:match("^.*%.(.*)$") or ""
+	local icon_data = icons[name] or (ext ~= "" and icons[ext])
+	if icon_data then
+		return icon_data
+	end
+	-- then without regard to case (IMG_1.JPG, notes.MD); exact entries (R, Makefile) came first
+	name, ext = name:lower(), ext:lower()
+	return icons[name] or (ext ~= "" and icons[ext]) or icons[""]
 end
 
 return {

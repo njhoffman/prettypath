@@ -334,7 +334,9 @@ end)
 describe("make rockspec", function()
 	it("writes a release rockspec with the version and its tag", function()
 		local version = io.popen("${LUA:-lua} bin/prettypath.lua --version"):read("*l"):match("%S+$")
-		assert.are.equal(0, (os.execute("make -s rockspec")))
+		-- 0 in Lua 5.1, true in a LuaJIT built with 5.2 compatibility
+		local made = os.execute("make -s rockspec")
+		assert.is_true(made == 0 or made == true)
 		local chunk = assert(loadfile("build/prettypath-" .. version .. "-1.rockspec"))
 		local spec = {}
 		setfenv(chunk, spec)()

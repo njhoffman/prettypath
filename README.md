@@ -140,7 +140,8 @@ options when wanted.
 ## For callers
 
 `prettypath --version` prints `prettypath X.Y.Z` (semantic versioning since 0.1.0). Compare it to check for a
-feature; [CHANGELOG.md](CHANGELOG.md) lists what each version added.
+feature; [CHANGELOG.md](CHANGELOG.md) lists what each version added. [docs/contract.md](docs/contract.md) is what
+fzx relies on.
 
 ## Development
 
@@ -150,6 +151,7 @@ make test-luajit   # the same under luajit, the CLI included
 make lint          # luacheck
 make format        # stylua (the icon data files are in .styluaignore)
 make bench         # startup and µs per path; LUA=luajit to compare
+make rockspec      # build/prettypath-X.Y.Z-1.rockspec, for a release
 make icon-report   # icon coverage over DIRS
 ```
 

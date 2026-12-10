@@ -6,6 +6,44 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-10
+
+### Added
+- `--colors=name:#a9b665,dir:none` changes the colors of `dir`, `name`, `missing`, `score`, `date` and `size`;
+  `$PRETTYPATH_COLORS` takes the same.
+- Tokens `%ext%`, `%stem%`, `%mode%` (`-rw-r--r--`), `%owner%` and `%target%` (a symlink's).
+- A width pads a token to columns: `%size:8%` right-aligned, `%name:-30%` left-aligned.
+- Folder icons for known directory names (`.git`, `node_modules`, `.config`, `Downloads`, `docs`, `test`, ...).
+- Icons for Fortran, Cython, Python wheels, NumPy files, Justfile, go.mod and others.
+- `make rockspec` writes a release rockspec; `just lint`; docs/contract.md, what fzx relies on.
+
+### Changed
+- `%create%` and `%create_ago%` show the creation time, as documented; they showed the change time, which a
+  chmod updates.
+- `%size%` of a directory prints `-`.
+- Relative times: a month is `mo` (`3m ago` was minutes or months), one of a unit has its number (`1m ago`,
+  not `m ago`), and a time in the future reads `in 2d`.
+- Control characters in names show as `?` in `%dir%` and `%name%`, so a filename cannot drive the terminal;
+  `%path%` is exact. The CR of a CRLF list is dropped (not with `-0`).
+- `make install` uses a LuaJIT whose command is `lua` when there is no `luajit`.
+- The rockspec asks for Lua 5.1 (or LuaJIT), as documented.
+
+### Fixed
+- `--version` printed 0.8.1 in 0.9.0.
+- Icons match without regard to case (`IMG_1.JPG`, `notes.MD`).
+- `--output_stats` counts missing files in the total; the percentage could be negative.
+- A write error other than a closed pipe (a full disk) exits 1 with a message instead of 0.
+- `--base` takes `.` and `./src`, and a relative base matches absolute paths.
+- A `HOME` with a trailing slash is shown as `~`.
+- `--time_format='*t'` is refused instead of printing a table address.
+- A symlink to a target that cannot be read no longer looks broken.
+- `just install-check` fails when the installed version is not the checkout's, so deploy updates it.
+- `make icon-report` takes relative directories.
+
+### Removed
+- The unused icon sets (`prettypath.nonicons`, `prettypath.override_materialicons`, `override_nonicons`,
+  `override_webicons`) and `prettypath.format`'s `nop`.
+
 ## [0.9.0] - 2026-11-14
 
 ### Added

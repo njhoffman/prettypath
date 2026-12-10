@@ -47,7 +47,7 @@ format-check:
 LUAROCKS_ENV = eval "$$($(LUAROCKS) path 2> /dev/null)" && export LUA_PATH LUA_CPATH &&
 
 test:
-	$(LUAROCKS_ENV) busted
+	$(LUAROCKS_ENV) busted $(BUSTED_ARGS)
 
 test-unit:
 	$(LUAROCKS_ENV) busted --exclude-tags=integration

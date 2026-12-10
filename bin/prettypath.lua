@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
 
-local VERSION = "0.9.0"
+local VERSION = "0.10.0"
 
 local function print_version()
 	print("prettypath " .. VERSION)

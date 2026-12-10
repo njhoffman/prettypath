@@ -79,14 +79,17 @@ Used in `--format=` option:
 - `%icon%` - Devicon with color
 - `%dir%` - Directory portion (colorized)
 - `%name%` - Filename portion (colorized)
+- `%ext%`, `%stem%` - Extension, and filename without it
 - `%score%` - Optional numeric score (for ranked results)
 - `%size%`, `%access%`, `%mod%`, `%create%` - File metadata
+- `%mode%`, `%owner%`, `%target%` - Permissions, owner, symlink target
+- `%size:8%`, `%name:-30%` - Any token padded to columns (right-, left-aligned)
 - `%access_ago%`, `%mod_ago%`, `%create_ago%` - Relative timestamps
 
 ### Icon Customization
 To add/override icons, edit `prettypath/override.lua`: hand-picked entries go in its `custom` table (applied
 after the generated `icons`, so they win), and a type that should reuse an existing icon goes in `aliases`
-(`['ext'] = 'donor-key'`). spec/override_spec.lua fails on a repeated key. Icon entries:
+(`['ext'] = 'donor-key'`), and a directory's folder glyph in `directories`. spec/override_spec.lua fails on a repeated key. Icon entries:
 ```lua
 ['extension'] = {
   icon = '',      -- Nerd Font glyph
@@ -127,3 +130,8 @@ busted spec/devicons_spec.lua
 - `luv` (libuv bindings) - File stat operations
 - `lua-filesize` - Human-readable file sizes
 - `busted` (test only) - Testing framework
+
+## fzx
+
+`docs/contract.md` is what fzx relies on (spec/contract_spec.lua checks it). Changing any of it needs a change there.
+The version is `VERSION` in bin/prettypath.lua; a release bumps it and CHANGELOG.md together (a spec compares them).

@@ -344,19 +344,28 @@ describe("argument checking", function()
 end)
 
 describe("--line-buffered", function()
-	-- ms from start until the first output line, with the second input line 1s behind the first
-	local function first_line_ms(args)
-		local script = "s=$(date +%s%N); (echo /etc/hosts; sleep 1; echo /etc/passwd)"
+	-- whether the first output line arrives while the input is still open: the writer holds its second line
+	-- back until the reader has the first, or for tries tenths of a second. No clock, so a loaded machine only
+	-- makes it slower.
+	local function early(args, tries)
+		local mark = os.tmpname()
+		os.remove(mark)
+		local script = "m="
+			.. sh_quote(mark)
+			.. "; { echo /etc/hosts; for ((i = 0; i < "
+			.. tries
+			.. "; i++)); do [[ -e $m ]] && { echo early >&2; break; }; sleep 0.1; done; echo /etc/passwd; }"
 			.. " | env -u NO_COLOR ${LUA:-lua} bin/prettypath.lua "
 			.. args
-			.. " --format=%name% | { IFS= read -r l; e=$(date +%s%N); cat > /dev/null; echo $(((e - s) / 1000000)); }"
-		local out = run("bash -c " .. sh_quote(script))
-		return tonumber(out)
+			.. ' --format=%name% | { IFS= read -r l; : > "$m"; cat > /dev/null; }'
+		local _, err = run("bash -c " .. sh_quote(script))
+		os.remove(mark)
+		return err:match("early") ~= nil
 	end
 
 	it("sends each line as it is made, not when the input ends", function()
-		assert.is_true(first_line_ms("--line-buffered") < 800)
-		assert.is_true(first_line_ms("") >= 950)
+		assert.is_true(early("--line-buffered", 300))
+		assert.is_false(early("", 10))
 	end)
 end)
 

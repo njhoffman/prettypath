@@ -26,7 +26,7 @@ install-check:
 
 # the test suite (make test), through test-progress when it is installed
 test:
-    {{ if tp == "" { "make test" } else { tp + " run -- make test" } }}
+    {{ if tp == "" { "make test" } else { tp + " run --kind tap -- make -s test BUSTED_ARGS='-o TAP'" } }}
 
 # luacheck and the stylua format check (make check), through test-progress when it is installed
 lint:

@@ -39,3 +39,9 @@ Thumbs.db
 # Local config
 .envrc
 .env.local
+
+# Claude Code, per machine
+.claude/settings.local.json
+
+# make rockspec
+build/

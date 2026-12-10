@@ -266,7 +266,7 @@ local icons =
       icon = '',
       name = 'README.md',
     },
-    ['Vagrantfile$'] = {
+    ['Vagrantfile'] = {
       color = '#1563FF',
       cterm_color = '27',
       icon = '',

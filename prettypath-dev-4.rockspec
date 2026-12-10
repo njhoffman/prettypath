@@ -3,7 +3,7 @@ version = "dev-4"
 rockspec_format = "3.0"
 source = {
 	url = "git+https://github.com/njhoffman/prettypath",
-	-- tag = "v1.0",
+	-- `make rockspec` writes the release rockspec from this one: the version and its tag
 }
 description = {
 	summary = "Highly configurable path decorator with devicons",
@@ -16,6 +16,8 @@ description = {
 	license = "MIT",
 }
 dependencies = {
+	-- 5.1 or LuaJIT: what the suite runs under
+	"lua >= 5.1, < 5.2",
 	"lua-filesize >= 0.1.1-1",
 	"luv >= 1.44.2-0",
 }
@@ -39,12 +41,8 @@ build = {
 			["prettypath.format"] = "prettypath/format.lua",
 			["prettypath.iconmap"] = "prettypath/iconmap.lua",
 			["prettypath.inspect"] = "prettypath/inspect.lua",
-			["prettypath.nonicons"] = "prettypath/nonicons.lua",
 			["prettypath.opts"] = "prettypath/opts.lua",
 			["prettypath.override"] = "prettypath/override.lua",
-			["prettypath.override_materialicons"] = "prettypath/override_materialicons.lua",
-			["prettypath.override_nonicons"] = "prettypath/override_nonicons.lua",
-			["prettypath.override_webicons"] = "prettypath/override_webicons.lua",
 			["prettypath.utils"] = "prettypath/utils.lua",
 		},
 	},

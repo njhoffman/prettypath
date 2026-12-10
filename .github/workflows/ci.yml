@@ -35,6 +35,13 @@ jobs:
       - name: ${{ matrix.target }}
         # the specs start the CLI with $LUA (test-luajit sets it); the luarocks tree is the action's
         run: make ${{ matrix.target }} LUAROCKS=luarocks
+      - name: make install, and the installed command
+        run: |
+          make install LUAROCKS=luarocks
+          bin="$(luarocks config deploy_bin_dir)/prettypath"
+          cd /
+          test "$("$bin" --version)" = "prettypath $(sed -n 's/^local VERSION = "\(.*\)"$/\1/p' "$GITHUB_WORKSPACE/bin/prettypath.lua")"
+          test "$(echo /etc/hosts | "$bin" --color=never --format='%dir%|%name%|%owner%')" = "/etc/|hosts|root"
 
   format:
     runs-on: ubuntu-latest

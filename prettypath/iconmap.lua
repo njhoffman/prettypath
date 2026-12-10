@@ -159,11 +159,6 @@ local icons = {
     color = "#384d54",
     name = "Dockerfile",
   },
-  ["Gemfile$"] = {
-    icon = "",
-    color = "#701516",
-    name = "Gemfile",
-  },
   ["LICENSE"] = {
     icon = "",
     color = "#d0bf41",
@@ -179,7 +174,7 @@ local icons = {
     color = "#519aba",
     name = "Rmd",
   },
-  ["Vagrantfile$"] = {
+  ["Vagrantfile"] = {
     icon = "",
     color = "#1563FF",
     name = "Vagrantfile",

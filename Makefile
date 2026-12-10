@@ -3,7 +3,7 @@ DEV_ROCKSPEC = prettypath-dev-4.rockspec
 LUA_SOURCES = bin/*.lua prettypath.lua prettypath/*.lua spec/*.lua
 
 .PHONY: all install rock lint check format format-check test test-luajit test-unit test-watch test-verbose test-coverage \
-	bench icon-report clean
+	bench icon-report rockspec clean
 
 all: lint test
 
@@ -21,6 +21,14 @@ install:
 # plain luarocks install: keeps the luarocks wrapper (lua5.1, slower startup)
 rock:
 	$(LUAROCKS) make $(DEV_ROCKSPEC)
+
+# the release rockspec, build/prettypath-X.Y.Z-1.rockspec: the dev one with the version and its git tag
+VERSION = $(shell sed -n 's/^local VERSION = "\(.*\)"$$/\1/p' bin/prettypath.lua)
+rockspec:
+	mkdir -p build
+	sed -e 's/^version = .*/version = "$(VERSION)-1"/' \
+		-e 's|^\( *\t*\)-- `make rockspec`.*|\1tag = "v$(VERSION)",|' \
+		$(DEV_ROCKSPEC) > build/prettypath-$(VERSION)-1.rockspec
 
 # Linting and formatting (.styluaignore keeps the generated icon data out of format runs)
 lint:
@@ -68,3 +76,4 @@ icon-report:
 
 clean:
 	-rm -f luacov.stats.out luacov.report.out
+	-rm -rf build

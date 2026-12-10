@@ -134,3 +134,13 @@ describe("iconmap", function()
 		end)
 	end)
 end)
+
+describe("icon keys", function()
+	it("are names a lookup can match (no pattern leftovers)", function()
+		require("prettypath")
+		for key in pairs(require("prettypath.iconmap").icons) do
+			assert.is_nil(key:match("%$$"), key)
+		end
+		assert.are.equal("Vagrantfile", require("prettypath.devicons").get("Vagrantfile").name)
+	end)
+end)

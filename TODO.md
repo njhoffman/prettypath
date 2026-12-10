@@ -86,19 +86,19 @@ Reviewed: 2026-12-10
 
 ## 9. Cleanup and docs
 
-- [~] **Personal files in the public repo** (p2) [chore] (added 2026-12-10) `.claude/settings.local.json` and tests/*.txt are tracked.
+- [x] **Personal files in the public repo** (p2) [chore] (added 2026-12-10) (done 2026-12-10 16:29) `.claude/settings.local.json` and tests/*.txt are tracked.
       The settings file is per-machine by design: `git rm --cached` it and add it to .gitignore.
       tests/{all,file,dir}*.txt list real paths under my home, read only by tests/run.sh (a manual fzf demo
       that works only from inside tests/). Replace with made-up paths under a demo/ or delete both.
-- [~] **Unused icon sets and dead code** (p3) [refactor] (added 2026-12-10) about 4,700 lines are installed and never loaded.
+- [x] **Unused icon sets and dead code** (p3) [refactor] (added 2026-12-10) (done 2026-12-10 16:29) about 4,700 lines are installed and never loaded.
       override_materialicons, override_nonicons, override_webicons and nonicons; icons/vscode.csv has no
       reader. Either add an `--icons=SET` option or delete them. Also: `pathinfo.stat_type`, `format.nop`
       (only its spec uses it), time_ago's unreachable `lang_format`, and iconmap's `Gemfile$` and
       `Vagrantfile$` keys, which an exact-name lookup never matches.
-- [~] **Rockspec is a dev one only** (p3) [chore] (added 2026-12-10) no versioned rockspec, and no `lua` constraint.
+- [x] **Rockspec is a dev one only** (p3) [chore] (added 2026-12-10) (done 2026-12-10 16:29) no versioned rockspec, and no `lua` constraint.
       `prettypath-dev-4` gives `luarocks show` no link to the release version. Add `lua >= 5.1, < 5.2` (what
       is tested) and generate a tagged `prettypath-X.Y.Z-1.rockspec` at release, or publish to luarocks.org.
-- [~] **CI does not cover the installer** (p3) [test] (added 2026-12-10) nothing runs `make install` and the installed command.
+- [x] **CI does not cover the installer** (p3) [test] (added 2026-12-10) (done 2026-12-10 16:29) nothing runs `make install` and the installed command.
       The launcher spec uses fake paths. A CI step: `make install`, `prettypath --version`, one path through.
 
 ## Completed

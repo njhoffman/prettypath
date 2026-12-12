@@ -1,8 +1,8 @@
 LUAROCKS ?= luarocks --local
 DEV_ROCKSPEC = prettypath-dev-4.rockspec
-LUA_SOURCES = bin/*.lua prettypath.lua prettypath/*.lua spec/*.lua
+LUA_SOURCES = bin/*.lua prettypath.lua prettypath/*.lua scripts/*.lua spec/*.lua
 
-.PHONY: all install rock lint check format format-check test test-luajit test-unit test-watch test-verbose test-coverage \
+.PHONY: all install install-docs readme rock lint check format format-check test test-luajit test-unit test-watch test-verbose test-coverage \
 	bench icon-report rockspec clean
 
 all: lint test
@@ -17,6 +17,23 @@ install:
 		"$$($(LUAROCKS) config deploy_lib_dir)" \
 		"$$($(LUAROCKS) show --rock-dir prettypath)/bin/prettypath" \
 		"$$($(LUAROCKS) config variables.LUA)"
+	$(MAKE) --no-print-directory install-docs
+
+# the man page and the zsh and bash completions, from the installed prettypath (prettypath/cli.lua's spec)
+DATA_HOME ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
+MAN_DIR ?= $(DATA_HOME)/man/man1
+ZSH_COMPLETION_DIR ?= $(DATA_HOME)/zsh/site-functions
+BASH_COMPLETION_DIR ?= $(DATA_HOME)/bash-completion/completions
+install-docs:
+	bin="$$($(LUAROCKS) config deploy_bin_dir)/prettypath" && \
+		mkdir -p "$(MAN_DIR)" "$(ZSH_COMPLETION_DIR)" "$(BASH_COMPLETION_DIR)" && \
+		"$$bin" manpage > "$(MAN_DIR)/prettypath.1" && \
+		"$$bin" completion zsh > "$(ZSH_COMPLETION_DIR)/_prettypath" && \
+		"$$bin" completion bash > "$(BASH_COMPLETION_DIR)/prettypath"
+
+# README.md's usage block: the help at 100 columns, without colors (spec/readme_spec.lua compares them)
+readme:
+	lua scripts/readme-usage.lua
 
 # plain luarocks install: keeps the luarocks wrapper (lua5.1, slower startup)
 rock:

@@ -30,27 +30,106 @@ luarocks wrapper.
 
 ## Usage
 
+<!-- usage: make readme writes this block from prettypath/cli.lua -->
+
 ```
-<command> | prettypath [OPTIONS]
-prettypath completion bash|zsh|fish
+prettypath - Decorate file paths with devicons and colors
+
+Usage:
+  prettypath [switches]
+  prettypath COMMAND [ARGUMENT]
+
+Description:
+  prettypath reads paths on stdin, one per line (NUL-separated with -0), and prints each through the
+  format: an icon, a dimmed directory and a colored name, ready for fzf --ansi. Each input line
+  gives exactly one output line; a line that cannot be formatted is printed unchanged. Paths go on
+  stdin, never on the command line.
+
+  --version prints prettypath X.Y.Z (semantic versioning); callers compare it to check for a
+  feature. A bad switch or value exits 2 before any input is read.
+
+Commands:
+  completion  Print the zsh, bash or fish completion script
+  manpage     Print the man page (roff)
+  help        Show the help of a command, a format token or a topic
+
+Format tokens:
+  %path%        The path as given, a trailing / removed
+  %icon%        The file type's icon, colored, with its trailing space
+  %dir%         The directory part, colored; ~ under $HOME, relative under --base
+  %name%        The file name, colored
+  %ext%         The file name's extension, empty for dotfiles and directories
+  %stem%        The file name without its extension
+  %score%       A number read from the start of the line, for ranked lists
+  %size%        The file size, human-readable; - for a directory
+  %mode%        Type and permissions, as ls -l shows them
+  %owner%       The owner's user name
+  %target%      A symlink's target; empty for other files
+  %access%      The last access time (--time_format)
+  %mod%         The last modification time (--time_format)
+  %create%      The creation time (--time_format)
+  %access_ago%  The last access, relative (3h ago)
+  %mod_ago%     The last modification, relative (3h ago)
+  %create_ago%  The creation time, relative (3h ago)
+  A width pads a token: %size:8% at the right, %name:-30% at the left. The tokens from %size% on
+  stat each file. prettypath help %TOKEN% for one, prettypath help format for the rest.
+
+Switches:
+  -h, --help            Show this help, or a command's with prettypath COMMAND --help
+  -v, --version         Print prettypath X.Y.Z and exit
+  --format=FORMAT       The output format: tokens such as %icon% and %name% in any text (prettypath
+                        help format) (default: %path% %icon% %dir%%name%)
+  --stat_file=MODE      Stat each file: auto only when the format has a size, mode, owner, target or
+                        time token; true always, which also dims missing files and gives directories
+                        the folder icon without a trailing / (auto, true, false; default: auto)
+  --output_stats=BOOL   Print counts of missing paths and paths without an icon, and the time per
+                        path, to stderr when done; bare, it means true (true, false; default: false)
+  --base=DIR            Show directories under DIR relative to it in %dir% (%path% stays as given);
+                        a relative DIR is taken from the working directory
+  --dirs                Treat every path as a directory, for lists without a trailing / (zoxide's)
+  --field=N             Decorate only field N of each line (1 is the first, -1 the last) and pass
+                        the other fields through; a line without field N is printed unchanged
+  --delimiter=D         The field separator for --field, taken literally; \t as typed is a tab
+                        (default: tab)
+  --line-buffered       Flush after every record, so a consumer on a slow source shows rows as they
+                        come
+  --time_format=FORMAT  The strftime format of %access%, %mod% and %create%; %F %R gives 2026-11-10
+                        17:45 (default: %x %X, the locale's date and time)
+  -0, --null            Records are separated by NUL, in and out (fd -0, find -print0, fzf --read0),
+                        for names with newlines
+  --color=MODE          Color the output: always, never, auto (only when stdout is a terminal) or
+                        256 (xterm-256 colors for terminals without truecolor); icons are printed
+                        either way (always, never, auto, 256; default: always, or never with
+                        NO_COLOR)
+  --colors=SPEC         Change colors: NAME:#RRGGBB or NAME:none, comma-separated
+                        (name:#a9b665,dir:none), over $PRETTYPATH_COLORS; names: dir, name, missing,
+                        score, date, size
+
+Environment:
+  NO_COLOR             No colors, unless --color says otherwise
+  PRETTYPATH_COLORS    Colors, as --colors takes them; --colors wins over it
+  PRETTYPATH_LUA       The interpreter the make install launcher runs (default: luajit when
+                       installed)
+  HOME                 Paths under it show ~ in %dir%
+  CLICOLOR_FORCE       Color the help when it goes into a pipe
+  FZF_PREVIEW_COLUMNS  The help's width, then COLUMNS, then the terminal's (at most 100)
+
+Examples:
+  prettypath --format='%icon% %dir%%name%' < <(fd --type f)
+      The files under here with icons and colored names
+  prettypath --format='%size:8% %mod_ago:8% %icon% %name%' < <(fd --type f)
+      Sizes and ages in columns
+  prettypath --dirs --format='%icon% %dir%%name%' < <(zoxide query -l)
+      zoxide's directories, which have no trailing /
+  prettypath --field=2 <<< $'12\t/etc/hosts'
+      Decorate the path of a tabbed line, keeping its score
+  prettypath --base="$PWD" --format='%icon% %dir%%name%' < <(fd . "$PWD")
+      Absolute paths shown relative to the current directory
+
+Run prettypath COMMAND --help, or prettypath help TOPIC, for details.
 ```
 
-| Option | |
-|---|---|
-| `-h`, `--help` | Show the help and exit |
-| `-v`, `--version` | Print `prettypath X.Y.Z` and exit |
-| `--format=FORMAT` | Output format (default `%path% %icon% %dir%%name%`, see the tokens below) |
-| `--stat_file=MODE` | Stat each file: `auto` (the default: only when the format has a size or date token), `true` (always; also dims missing files and gives directories the folder icon without a trailing `/`) or `false` |
-| `--output_stats` | Print counts of missing paths and paths without an icon, and the time per path, to stderr when done |
-| `--base=DIR` | Show directories under DIR relative to it in `%dir%` (`%path%` stays as given). A relative DIR (`.`, `./src`) is taken from the working directory |
-| `--dirs` | Treat every path as a directory (for lists without a trailing `/`, such as zoxide's) |
-| `--field=N` | Decorate only field N of each line (1 is the first, -1 the last) and pass the other fields through; a line without field N is printed unchanged |
-| `--delimiter=D` | Field separator for `--field`, taken literally (default tab; `\t` works as typed) |
-| `--line-buffered` | Flush after every record, so a consumer on a slow source shows rows as they come |
-| `--time_format=FORMAT` | strftime format for `%access%`, `%mod%` and `%create%` (default `%x %X`, the locale's date and time; `%F %R` gives `2026-11-10 17:45`) |
-| `-0`, `--null` | Records are separated by NUL, in and out (`fd -0`, `find -print0`, `fzf --read0`) |
-| `--colors=SPEC` | Change colors: `NAME:#RRGGBB` or `NAME:none`, comma-separated, as in `--colors=name:#a9b665,dir:none`. Names: `dir`, `name`, `missing`, `score`, `date`, `size`. `$PRETTYPATH_COLORS` takes the same, and `--colors` wins over it |
-| `--color=MODE` | `always` (the default), `never`, `auto` (only when stdout is a terminal) or `256` (xterm-256 colors for terminals without truecolor). `NO_COLOR` makes the default `never`; an explicit `--color` wins. Icons are printed either way |
+<!-- /usage -->
 
 Flags can be given bare (`--dirs`) or with a value (`--dirs=false`), and `-` and `_` are the same in option
 names (`--stat-file`). An unknown option, a stray argument (paths go on stdin, not on the command line) or an
@@ -98,13 +177,23 @@ zoxide query -l | prettypath --dirs
 fd -0 . | prettypath -0 --format='%icon% %name%' | fzf --read0 --ansi
 ```
 
-## Shell completion
+## Shell completion and man page
+
+`make install` writes the man page and the zsh and bash completions under `~/.local/share` (`DATA_HOME=DIR`
+to change it): `man/man1/prettypath.1`, `zsh/site-functions/_prettypath` and
+`bash-completion/completions/prettypath`. By hand:
 
 ```sh
-eval "$(prettypath completion bash)"                                          # in ~/.bashrc
-prettypath completion zsh > "${fpath[1]}/_prettypath"                          # then compinit
+prettypath completion zsh > ~/.local/share/zsh/site-functions/_prettypath   # a directory in $fpath
+prettypath completion bash > ~/.local/share/bash-completion/completions/prettypath
 prettypath completion fish > ~/.config/fish/completions/prettypath.fish
+prettypath manpage > ~/.local/share/man/man1/prettypath.1
 ```
+
+The completions offer the commands, every switch with its description, the values of `--color`,
+`--stat_file`, `--output_stats` and `--colors` (names, then `none`), format tokens after a `%` in `--format`,
+and the topics of `prettypath help` (`format`, `color`, `colors`, `stat_file`, `output_stats` and every token,
+`prettypath help %size%`), each with a one-line summary; zsh puts each kind in a group of its own.
 
 ## Icons
 

@@ -64,8 +64,10 @@ Main API returning `pretty_path(path, user_opts, path_type)`. Parses paths, opti
 ### Module Structure (`prettypath/`)
 - `opts.lua` - Configuration options; `opts.apply_args(argv)` applies CLI args (only bin calls it, so a library
   `require` never reads the host's `arg`)
-- `cli.lua` - Option table that `--help` and `prettypath completion bash|zsh|fish` are generated from (add a
-  new option here and in `opts.apply_args`)
+- `cli.lua` - The CLI spec (help-format v1): switches, commands, format tokens and help topics, which `--help`,
+  `prettypath help TOPIC`, `prettypath manpage`, `prettypath completion bash|zsh|fish` and README.md's usage
+  block (`make readme`) are all generated from; spec/help_spec.lua checks them (add a new option here and in
+  `opts.apply_args`)
 - `devicons.lua` - Icon lookup by filename/extension, wraps iconmap
 - `iconmap.lua` - Base icon definitions (icon char, color, name) keyed by filename/extension
 - `override.lua` - Custom icon overrides merged into iconmap (primary customization point)

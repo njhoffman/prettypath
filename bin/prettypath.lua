@@ -1,11 +1,6 @@
 #!/usr/bin/env lua
 
-local VERSION = "0.10.0"
-
-local function print_version()
-	print("prettypath " .. VERSION)
-	os.exit(0)
-end
+local VERSION = "0.11.0"
 
 -- Find the modules next to this script (a checkout: <root>/bin/prettypath.lua) before installed ones.
 -- Requiring them as "prettypath.*" everywhere keeps one copy of each module: bin and the library share
@@ -16,24 +11,14 @@ if root then
 	package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 end
 
--- help, version and completion run before the rest loads (prettypath.cli has no dependencies)
+-- commands (completion, manpage, help), --help and --version run before the rest loads (prettypath.cli has no
+-- dependencies)
 local cli = require("prettypath.cli")
-if arg and arg[1] == "completion" then
-	local text, err = cli.completion(arg[2])
-	if text == nil then
-		io.stderr:write("prettypath: " .. err .. "\n")
-		os.exit(2)
-	end
-	io.write(text)
-	os.exit(0)
-end
-for _, a in ipairs(arg or {}) do
-	if a == "-h" or a == "--help" then
-		io.write(cli.help())
-		os.exit(0)
-	elseif a == "-v" or a == "--version" then
-		print_version()
-	end
+cli.version = VERSION
+local code = cli.run(arg, io.stdout, io.stderr)
+if code ~= nil then
+	io.stdout:flush()
+	os.exit(code)
 end
 
 local prettypath = require("prettypath")

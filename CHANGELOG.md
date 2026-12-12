@@ -6,6 +6,30 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+### Added
+- Help in the help-format v1 layout: `prettypath --help` with Usage, Description, Commands, Format tokens,
+  Switches (allowed values and defaults last, in parentheses), Environment and Examples; colored on a terminal
+  or with `CLICOLOR_FORCE=1` (`NO_COLOR` turns it off), as wide as `FZF_PREVIEW_COLUMNS`, `COLUMNS` or the
+  terminal (at most 100, else 80).
+- `prettypath help [COMMAND | TOPIC]`: a page for each command (`COMMAND --help` and `COMMAND -h` print the
+  same), for `format`, `color`, `colors`, `stat_file` and `output_stats`, and for every format token
+  (`prettypath help %size%`, or `size`). An unknown command or topic exits 2 with a message on stderr.
+- `prettypath manpage` prints the man page; `make install` writes it to `~/.local/share/man/man1/prettypath.1`
+  and the zsh and bash completions to `~/.local/share/zsh/site-functions/_prettypath` and
+  `~/.local/share/bash-completion/completions/prettypath` (`DATA_HOME=DIR` to change it).
+- The completions offer `manpage` and `help` and its topics, a description for every value of `--color`,
+  `--stat_file` and `--output_stats`, the names of `--colors` (and `none`), and format tokens after a `%` in
+  `--format`; zsh gives commands, switches, topics, tokens, shells and color names a group each.
+- `make readme` writes README.md's usage block from the help; a spec fails when it is out of date.
+
+### Changed
+- The help, man page, README usage and the three completion scripts all come from the spec in
+  prettypath/cli.lua.
+- A word before `--help` that is not a command (`prettypath foo --help`) is an error (exit 2) instead of
+  printing the help.
+
 ## [0.10.0] - 2026-12-10
 
 ### Added

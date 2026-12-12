@@ -212,7 +212,7 @@ describe("help and completion", function()
 				assert.is_truthy(help:find("-" .. o.short .. ", --" .. o.name, 1, true), o.name)
 			end
 		end
-		assert.is_truthy(help:find("completion bash|zsh|fish", 1, true))
+		assert.is_truthy(help:find("prettypath COMMAND [ARGUMENT]", 1, true))
 	end)
 
 	for _, shell in ipairs({ "bash", "zsh", "fish" }) do
@@ -228,7 +228,9 @@ describe("help and completion", function()
 
 	for _, shell in ipairs({ "bash", "zsh" }) do
 		it("prints " .. shell .. " that parses (" .. shell .. " -n)", function()
-			if os.execute("command -v " .. shell .. " > /dev/null 2>&1") ~= 0 then
+			-- 0 under 5.1, true under a 5.2-compatible LuaJIT
+			local found = os.execute("command -v " .. shell .. " > /dev/null 2>&1")
+			if found ~= 0 and found ~= true then
 				pending(shell .. " not installed")
 				return
 			end

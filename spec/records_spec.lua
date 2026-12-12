@@ -128,7 +128,7 @@ describe("--version", function()
 	end)
 
 	it("is documented in --help", function()
-		assert.is_truthy(cli("--help"):find('prints "prettypath X.Y.Z"', 1, true))
+		assert.is_truthy(cli("--help"):find("--version prints prettypath X.Y.Z", 1, true))
 	end)
 end)
 

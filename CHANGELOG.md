@@ -6,6 +6,11 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-31
+
+### Changed
+- `make install` precompiles the modules for `lua5.1` and, when installed, `luajit`: each start takes about a third less. Run it again after a LuaJIT upgrade; until then the sources are used.
+
 ## [0.13.0] - 2026-12-31
 
 ### Added

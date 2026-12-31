@@ -11,6 +11,8 @@ prettypath is a Lua CLI tool that decorates file paths with devicons (Nerd Font 
 ```bash
 # Install (recommended): luarocks --local make, then scripts/install-launcher.sh writes a launcher over the
 # luarocks wrapper: luajit when installed (else lua5.1), module paths set directly, no luarocks.loader.
+# scripts/compile.lua precompiles the modules for each interpreter into the rock's bytecode/, which scripts/boot.lua
+# runs when it fits (else the sources): an edit reaches the installed command only with another make install.
 # PRETTYPATH_LUA=interpreter overrides at run time; LUAROCKS="luarocks" installs system-wide.
 make install
 

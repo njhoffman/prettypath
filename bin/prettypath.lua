@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
 
-local VERSION = "0.13.0"
+local VERSION = "0.13.1"
 
 -- Find the modules next to this script (a checkout: <root>/bin/prettypath.lua) before installed ones.
 -- Requiring them as "prettypath.*" everywhere keeps one copy of each module: bin and the library share

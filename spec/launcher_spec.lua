@@ -122,6 +122,71 @@ describe("install-launcher", function()
 		assert.is_truthy(text:find('LUA_CPATH="$lib_dir/?.so;${LUA_CPATH:-;}"', 1, true))
 	end)
 
+	describe("with a bytecode directory", function()
+		local bytecode, tree
+
+		-- a copy of the modules and the script, so that the sources can be broken
+		before_each(function()
+			bytecode, tree = dir .. "/bytecode", dir .. "/tree"
+			run("mkdir -p " .. sh_quote(tree .. "/rock/bin"))
+			run("cp -r prettypath prettypath.lua " .. sh_quote(tree))
+			run("cp bin/prettypath.lua " .. sh_quote(tree .. "/rock/bin/prettypath"))
+			local args = { launcher, tree, cwd, tree .. "/rock/bin/prettypath", real_lua, bytecode }
+			for i, a in ipairs(args) do
+				args[i] = sh_quote(a)
+			end
+			local _, err, code = run("bash scripts/install-launcher.sh " .. table.concat(args, " "))
+			assert.are.equal(0, code, err)
+			assert.are.equal("", err)
+		end)
+
+		local function names(args)
+			return run(
+				"echo /etc/hosts | PRETTYPATH_LUA="
+					.. sh_quote(real_lua)
+					.. " "
+					.. sh_quote(launcher)
+					.. " --color=never "
+					.. (args or "--format=%name%")
+			)
+		end
+
+		it("runs without parsing the sources", function()
+			run(
+				"for f in "
+					.. sh_quote(tree)
+					.. "/prettypath.lua "
+					.. sh_quote(tree)
+					.. "/prettypath/*.lua; do echo '(' > \"$f\"; done"
+			)
+			run("echo '(' > " .. sh_quote(tree .. "/rock/bin/prettypath"))
+			local out, err, code = names()
+			assert.are.same({ "hosts\n", "", 0 }, { out, err, code })
+			assert.is_truthy(names("--help"):match("^prettypath %- "))
+			assert.is_truthy(names("--version"):match("^prettypath %d"))
+			assert.are.equal(2, select(3, names("--nope")))
+		end)
+
+		it("runs the sources when there is none for the interpreter, or it does not load", function()
+			run("for f in " .. sh_quote(bytecode) .. "/by-interpreter/*/main.lua; do printf '\\033Lua\\001' > \"$f\"; done")
+			assert.are.equal("hosts\n", (names()))
+			run("rm -r " .. sh_quote(bytecode .. "/by-interpreter"))
+			assert.are.equal("hosts\n", (names()))
+		end)
+	end)
+
+	it("warns when an interpreter cannot compile, and still writes the launcher", function()
+		script_file(dir .. "/bad-lua", "exit 1")
+		local args = { launcher, cwd, cwd, cwd .. "/bin/prettypath.lua", dir .. "/bad-lua", dir .. "/bytecode" }
+		for i, a in ipairs(args) do
+			args[i] = sh_quote(a)
+		end
+		local _, err, code = run("bash scripts/install-launcher.sh " .. table.concat(args, " "))
+		assert.are.equal(0, code)
+		assert.is_truthy(err:find("not precompiled for " .. dir .. "/bad-lua", 1, true), err)
+		assert.is_string(read(launcher))
+	end)
+
 	it("fails on a wrong argument count or a missing script, leaving no launcher", function()
 		local _, err, code = run("bash scripts/install-launcher.sh " .. sh_quote(launcher))
 		assert.are.equal(2, code)

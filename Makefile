@@ -7,7 +7,8 @@ LUA_SOURCES = bin/*.lua prettypath.lua prettypath/*.lua scripts/*.lua spec/*.lua
 
 all: lint test
 
-# luarocks install, then the launcher over its wrapper (luajit when installed, no luarocks.loader at startup);
+# luarocks install, then the launcher over its wrapper (luajit when installed, no luarocks.loader at startup) and
+# the modules precompiled in the rock's directory, which luarocks removes with the rock;
 # LUAROCKS="luarocks" for a system-wide tree
 install:
 	$(LUAROCKS) make $(DEV_ROCKSPEC)
@@ -16,7 +17,8 @@ install:
 		"$$($(LUAROCKS) config deploy_lua_dir)" \
 		"$$($(LUAROCKS) config deploy_lib_dir)" \
 		"$$($(LUAROCKS) show --rock-dir prettypath)/bin/prettypath" \
-		"$$($(LUAROCKS) config variables.LUA)"
+		"$$($(LUAROCKS) config variables.LUA)" \
+		"$$($(LUAROCKS) show --rock-dir prettypath)/bytecode"
 	$(MAKE) --no-print-directory install-docs
 
 # the man page and the zsh, bash and fish completions, from the installed prettypath (prettypath/cli.lua's spec)

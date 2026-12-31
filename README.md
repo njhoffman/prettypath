@@ -24,6 +24,8 @@ make install
 `make install` runs `luarocks --local make` (installing the `luv` dependency) and then
 puts a small launcher in place of the luarocks wrapper: it runs prettypath under `luajit` when that is
 installed (about twice as fast per path) and `lua5.1` otherwise, and skips `luarocks.loader` at startup.
+It also precompiles the modules for both, which takes about a third off each start; after installing or upgrading
+LuaJIT, run it again (until then the sources are used).
 `PRETTYPATH_LUA=/path/to/lua` picks the interpreter at run time; `LUAROCKS=luarocks make install` installs
 into the system tree. A plain `luarocks --local make prettypath-dev-4.rockspec` also works and keeps the
 luarocks wrapper.

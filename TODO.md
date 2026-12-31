@@ -98,6 +98,8 @@ Reviewed: 2026-12-31
 - [x] **Faster startup and less work per path.** (p2) [perf] (added 2026-12-31) (done 2026-12-31 11:00) startup is 9 ms and a path costs about 14 µs without a stat, 25 µs with one (Lua 5.1).
   Every list fzx shows pays both. Found by profiling 0.11.1: see the before and after table in the changelog entry.
 
+- [x] **Modules are parsed from source on every start.** (p2) [perf] (added 2026-12-31) (done 2026-12-31 11:42) about 3 of 8 ms, mostly the icon tables.
+  Precompile them in `make install` for each interpreter, with the sources when none matches.
 ## Library, tests, docs and CI
 
 - [x] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:53) README and `completion --help` say the completions offer them; only zsh does.

@@ -26,9 +26,10 @@ local override = function(icons, filetypes, aliases, directories, prefix_names)
 		iconmap.icons[k] = { icon = d.icon, color = d.color, cterm_color = d.cterm_color, double = d.double, name = k }
 	end
 	local folder = iconmap.icons["/"]
+	folder.folder = true
 	for k, glyph in pairs(directories or {}) do
 		directory_icons[k] =
-			{ icon = glyph, color = folder.color, cterm_color = folder.cterm_color, name = "Directory." .. k }
+			{ icon = glyph, color = folder.color, cterm_color = folder.cterm_color, name = "Directory." .. k, folder = true }
 	end
 end
 
@@ -101,6 +102,8 @@ local function load_user(path)
 				local now = dir and match_icon(dir, "directory") or key == "/" and iconmap.icons["/"] or match_icon("x." .. key)
 				local entry = { icon = glyph, color = hex and "#" .. hex:lower() or now.color, name = "User." .. key }
 				entry.cterm_color = not hex and now.cterm_color or nil
+				entry.own_color = hex ~= nil
+				entry.folder = dir ~= nil or key == "/"
 				key = (dir or key):lower()
 				if dir then
 					directory_icons[key] = entry

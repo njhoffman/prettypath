@@ -31,4 +31,4 @@ one of these is a breaking change: agree it with fzx first. Current as of pretty
   that reorder text (bidi controls such as U+202E) and U+2028 and U+2029.
 - Icons may be the user's own (`~/.config/prettypath/icons`, since 0.12.0); a bad line there is a warning on stderr.
 - Neither format stats a file, and output is colored into a pipe unless `NO_COLOR` is set (0.10.0: in the
-  colors of `PRETTYPATH_COLORS`, where a bad value is a warning on stderr, not a failure).
+  colors of `PRETTYPATH_COLORS`, where a bad value is a warning on stderr, not a failure; since 0.13.0 `PRETTYPATH_THEME` too).

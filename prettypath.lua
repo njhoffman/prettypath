@@ -17,6 +17,15 @@ local stats = {
 -- the icon for a symlink whose target is gone (nf-md-link_variant_off)
 local broken_link = { icon = "󰌺", color = "#334455", cterm_color = "238", name = "BrokenLink" }
 
+-- icons for what a stat finds and no name says (name is not Default: these are assigned)
+local type_icons = {
+	fifo = { icon = "󰟥", color = "#a074c4", cterm_color = "140", name = "Fifo" },
+	socket = { icon = "󰐧", color = "#a074c4", cterm_color = "140", name = "Socket" },
+	block = { icon = "󰋊", color = "#cbcb41", cterm_color = "185", name = "BlockDevice" },
+	char = { icon = "󰙜", color = "#cbcb41", cterm_color = "185", name = "CharDevice" },
+}
+local executable_icon = { icon = "", color = "#89e051", cterm_color = "113", name = "Executable" }
+
 -- without a trailing slash (HOME=/home/me/)
 local home = (os.getenv("HOME") or ""):gsub("/+$", "")
 local home_slash = home .. "/"
@@ -181,6 +190,13 @@ local pretty_path = function(path, user_opts, path_type)
 
 	-- a broken symlink gets its own icon (drawn in the missing color, like any missing path)
 	pathinfo.icon_data = pathinfo.broken and broken_link or devicons.get(pathinfo.name, pathinfo.type)
+	if pathinfo.stat_type and pathinfo.icon_data.name == "Default" then
+		local by_type = type_icons[pathinfo.stat_type]
+		if by_type == nil and pathinfo.stat_type == "file" and utils.executable(pathinfo.mode) then
+			by_type = executable_icon
+		end
+		pathinfo.icon_data = by_type or pathinfo.icon_data
+	end
 	if collect and pathinfo.icon_data.name == "Default" then
 		table.insert(stats.unassigned, path)
 	end
@@ -219,14 +235,24 @@ local pretty_line = function(line, user_opts)
 	return table.concat(fields, delim)
 end
 
+-- fn with the options of one call: format goes straight through (the usual case), others for its duration
+local function with_options(fn, path_type)
+	return function(text, user_opts, given_type)
+		if user_opts then
+			for key in pairs(user_opts) do
+				if key ~= "format" then
+					return opts.with(user_opts, fn, text, user_opts, path_type or given_type)
+				end
+			end
+		end
+		return fn(text, user_opts, path_type or given_type)
+	end
+end
+
 return {
 	stats = stats,
-	pretty_path = pretty_path,
-	pretty_line = pretty_line,
-	pretty_dir = function(path, user_opts)
-		return pretty_path(path, user_opts, "directory")
-	end,
-	pretty_file = function(path, user_opts)
-		return pretty_path(path, user_opts, "file")
-	end,
+	pretty_path = with_options(pretty_path),
+	pretty_line = with_options(pretty_line),
+	pretty_dir = with_options(pretty_path, "directory"),
+	pretty_file = with_options(pretty_path, "file"),
 }

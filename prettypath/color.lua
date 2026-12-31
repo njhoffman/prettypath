@@ -80,39 +80,82 @@ local to_ansi = function(text, color, cterm)
 	return ansi .. text .. "\27[0m"
 end
 
--- icon entry -> its colored text, per color mode (entries are few, paths are many)
-local rendered = {}
-local color_icon = function(icon_data, is_missing)
-	if not is_missing and opts.color_icon ~= false then
-		local mode = color_mode()
-		local cache = rendered[mode]
-		if cache == nil then
-			cache = setmetatable({}, { __mode = "k" })
-			rendered[mode] = cache
-		end
-		local text = cache[icon_data]
-		if text == nil then
-			text = to_ansi(icon_data.icon .. (icon_data.double and "" or " "), icon_data.color, icon_data.cterm_color)
-			cache[icon_data] = text
-		end
-		return text
-	end
-	-- lua converts \ followed by decimal number to ASCII equivalent
-	-- use \27 to obtain the bash \033 ESC character
-	local icon_space = icon_data.double and "" or " "
-	local icon = icon_data.icon .. icon_space
-	if is_missing then
-		return to_ansi(icon, opts.colors.missing)
-	end
-	return icon
+-- a color dark enough to read on white (WCAG contrast of 3, what it asks of graphics), its hue kept
+local function linear(v)
+	v = v / 255
+	return v <= 0.04045 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
 end
 
--- color_name = false prints the name plain; otherwise path_name, or the missing color for a missing file
-local color_name = function(name, is_missing)
+local function for_light(color)
+	local r, g, b = hex2rgb(color)
+	while 1.05 / (0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) + 0.05) < 3 do
+		r, g, b = math.floor(r * 0.95), math.floor(g * 0.95), math.floor(b * 0.95)
+	end
+	return ("#%02x%02x%02x"):format(r, g, b)
+end
+
+local function icon_text(icon_data)
+	return icon_data.icon .. (icon_data.double and "" or " ")
+end
+
+-- an icon entry's text in its color
+local function render_icon(icon_data)
+	local text = icon_text(icon_data)
+	if opts.color_icon == false then
+		return text
+	end
+	-- --colors: folder for directories, icon for all (and for folders without one); false is none
+	local chosen
+	if icon_data.folder then
+		chosen = opts.colors.folder
+	end
+	if chosen == nil then
+		chosen = opts.colors.icon
+	end
+	if chosen ~= nil then
+		return chosen and to_ansi(text, chosen) or text
+	end
+	local color, cterm = icon_data.color, icon_data.cterm_color
+	-- a user's own color is kept
+	if opts.theme == "light" and not icon_data.own_color then
+		local dark = for_light(color)
+		color, cterm = dark, dark == color:lower() and cterm or nil
+	end
+	return to_ansi(text, color, cterm)
+end
+
+-- icon entry -> its rendered text: entries are few, paths are many. Kept while the options it depends on stay the
+-- same (opts.colors is replaced, never changed in place, by --colors, --theme and a call's own colors).
+local rendered, for_mode, for_colors, for_theme, for_icons
+local color_icon = function(icon_data, is_missing)
+	if is_missing then
+		return to_ansi(icon_text(icon_data), opts.colors.missing)
+	end
+	local mode, colors = opts.color, opts.colors
+	if mode ~= for_mode or colors ~= for_colors or opts.theme ~= for_theme or opts.color_icon ~= for_icons then
+		rendered = setmetatable({}, { __mode = "k" })
+		for_mode, for_colors, for_theme, for_icons = mode, colors, opts.theme, opts.color_icon
+	end
+	local text = rendered[icon_data]
+	if text == nil then
+		text = render_icon(icon_data)
+		rendered[icon_data] = text
+	end
+	return text
+end
+
+-- color_name = false prints the name plain; otherwise path_name, or the missing color for a missing file. With
+-- --colors=name:ls the codes LS_COLORS has for the path p, when it has some.
+local color_name = function(name, is_missing, p)
 	if opts.color_name == false then
 		return name
 	elseif is_missing then
 		return to_ansi(name, opts.colors.missing)
+	elseif opts.colors.name_ls and p and name ~= "" and color_mode() then
+		local codes = require("prettypath.lscolors").codes(p)
+		if codes then
+			return "\27[" .. codes .. "m" .. name .. "\27[0m"
+		end
 	end
 	return to_ansi(name, opts.colors.path_name)
 end

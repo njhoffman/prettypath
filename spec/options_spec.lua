@@ -263,6 +263,9 @@ describe("help and completion", function()
 			"t prettypath --colors = dir : none,name : n",
 			"t prettypath --colors=dir:none,si",
 			"t prettypath --colors = dir : none --fo",
+			"t prettypath --color au",
+			"t prettypath --colors dir : n",
+			"t prettypath --output_stats --fo",
 		}, "\n")
 		local out = run("bash -c " .. sh_quote(driver))
 		os.remove(f)
@@ -279,6 +282,9 @@ describe("help and completion", function()
 			"none,size:",
 			"none",
 			"dir:none,size:",
+			"--format=",
+			"auto",
+			"none",
 			"--format=",
 		}, out_lines(out))
 	end)

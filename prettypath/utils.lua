@@ -112,14 +112,14 @@ local function formatters()
 			return color.dir(last_printable, p.missing)
 		end,
 		name = function(p)
-			return color.name(printable(p.name), p.missing)
+			return color.name(printable(p.name), p.missing, p)
 		end,
 		ext = function(p)
 			local _, ext = split_ext(p)
-			return color.name(printable(ext), p.missing)
+			return color.name(printable(ext), p.missing, p)
 		end,
 		stem = function(p)
-			return color.name(printable((split_ext(p))), p.missing)
+			return color.name(printable((split_ext(p))), p.missing, p)
 		end,
 		mode = function(p)
 			-- the link's own mode and owner for a symlink, as ls -l shows them
@@ -194,6 +194,11 @@ M.file_stat = function(path)
 	return t
 end
 
+-- M.executable(mode): an executable by its mode (any of the three x bits)
+M.executable = function(mode)
+	return mode ~= nil and (mode % 2 == 1 or math.floor(mode / 8) % 2 == 1 or math.floor(mode / 64) % 2 == 1)
+end
+
 -- M.own_stat(path): mode, uid and stat_type of the path itself, a symlink not followed; nil when it is missing
 M.own_stat = function(path)
 	local stat = uv.fs_lstat(path)
@@ -202,7 +207,7 @@ end
 
 -- M.compile_format(fmt): the format as a list of literal strings and token functions, compiled once per
 -- format. Only %name% (lowercase letters and _) is a token, or %name:8% for one padded to 8 columns (the text
--- at the right; %name:-8% at the left); any other text, "%" included, is literal.
+-- at the right; %name:-8% at the left), or %name:8.20% also cut to 20; any other text, "%" included, is literal.
 -- An unknown token is an error. parts.needs_stat is true when a token reads file metadata, parts.needs_own
 -- when it reads a symlink's own (%mode%, %owner%), parts.needs_score when the format shows %score%.
 local stat_tokens = {
@@ -266,11 +271,10 @@ local function char_width(c)
 	return 1
 end
 
--- M.display_width(text): the columns text takes in a terminal, color escapes not counted. An emoji joined to
--- the one before it (U+200D), or a skin tone after one, adds none: together they are one picture.
-M.display_width = function(text)
-	text = text:gsub("\27%[[%d;]*m", "")
-	if not text:find("[\128-\255]") then
+-- the columns text takes. An emoji joined to the one before it (U+200D), or a skin tone after one, adds none:
+-- together they are one picture. pieces, when given, gets { text, columns } for each such unit.
+local function measure(text, pieces)
+	if not pieces and not text:find("[\128-\255]") then
 		return #text
 	end
 	-- before: the width of the last character that takes columns
@@ -282,19 +286,65 @@ M.display_width = function(text)
 			c = c * 64 + char:byte(i) % 64
 		end
 		local w = char_width(c)
-		if not (w == 2 and before == 2 and (joined or (c >= 0x1F3FB and c <= 0x1F3FF))) then
-			width = width + w
-			before = w > 0 and w or before
+		if w == 2 and before == 2 and (joined or (c >= 0x1F3FB and c <= 0x1F3FF)) then
+			w = 0
 		end
+		width = width + w
+		before = w > 0 and w or before
 		joined = c == 0x200D
+		if pieces and w == 0 and #pieces > 0 then
+			pieces[#pieces][1] = pieces[#pieces][1] .. char
+		elseif pieces then
+			pieces[#pieces + 1] = { char, w }
+		end
 	end
 	return width
 end
 
--- a token function whose text is padded to width columns (negative: on the right); longer text is kept whole
-local function padded(fn, width)
+-- M.display_width(text): the columns text takes in a terminal, color escapes not counted
+M.display_width = function(text)
+	return measure((text:gsub("\27%[[%d;]*m", "")))
+end
+
+-- text cut to max columns, an ellipsis in place of what is left out: at the end, or in the middle (a path keeps
+-- its start and its end). A color around the whole text stays around it.
+local function shortened(text, max, middle)
+	local open, inner, close = text:match("^(\27%[[%d;]*m)(.*)(\27%[0m)$")
+	inner = inner or text
+	if measure(inner) <= max then
+		return text
+	end
+	local pieces = {}
+	measure(inner, pieces)
+	local tail_room = middle and math.floor((max - 1) / 2) or 0
+	local first, last, room = 1, #pieces + 1, max - 1 - tail_room
+	while pieces[first][2] <= room do
+		room = room - pieces[first][2]
+		first = first + 1
+	end
+	while pieces[last - 1][2] <= tail_room do
+		last = last - 1
+		tail_room = tail_room - pieces[last][2]
+	end
+	local out = {}
+	for i = 1, first - 1 do
+		out[#out + 1] = pieces[i][1]
+	end
+	out[#out + 1] = "…"
+	for i = last, #pieces do
+		out[#out + 1] = pieces[i][1]
+	end
+	return (open or "") .. table.concat(out) .. (close or "")
+end
+
+-- a token function whose text is cut to max columns (nil: kept whole) and padded to width (negative: on the
+-- right)
+local function padded(fn, width, max, middle)
 	return function(p)
 		local text = tostring(fn(p) or "")
+		if max then
+			text = shortened(text, max, middle)
+		end
 		local pad = string.rep(" ", math.abs(width) - M.display_width(text))
 		return width < 0 and text .. pad or pad .. text
 	end
@@ -317,6 +367,22 @@ local function compile_line(parts)
 	return (loadstring or load)(source)(unpack(parts))
 end
 
+-- "8", "-8", "8.20" and ".20" of %name:8.20% -> width and max; nil for any other text
+local function parse_spec(spec)
+	local side, width, max = spec:match("^:(%-?)(%d*)%.?(%d*)$")
+	if side == nil or #width > 3 or #max > 3 or (width == "" and (max == "" or side == "-")) then
+		return nil
+	end
+	max = tonumber(max)
+	if max == 0 or (spec:find(".", 1, true) and max == nil) then
+		return nil
+	end
+	return (tonumber(width) or 0) * (side == "-" and -1 or 1), max
+end
+
+-- tokens cut in the middle: the start and the end of a path say more than its middle
+local cut_middle = { path = true, dir = true, target = true }
+
 M.compile_format = function(fmt)
 	if compiled[fmt] then
 		return compiled[fmt]
@@ -324,10 +390,10 @@ M.compile_format = function(fmt)
 	local fns = formatters()
 	local parts, pos, from = {}, 1, 1
 	while true do
-		local s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*)%%", from)
+		local s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*%.?%d*)%%", from)
 		-- "%size-5%" or "%size:%" is not a token: look again after its first "%"
-		while s ~= nil and spec ~= "" and not spec:match("^:%-?%d%d?%d?$") do
-			s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*)%%", s + 1)
+		while s ~= nil and spec ~= "" and not parse_spec(spec) do
+			s, e, token, spec = fmt:find("%%([a-z_]+)(:?%-?%d*%.?%d*)%%", s + 1)
 		end
 		if s == nil then
 			break
@@ -338,8 +404,8 @@ M.compile_format = function(fmt)
 		if s > pos then
 			parts[#parts + 1] = fmt:sub(pos, s - 1)
 		end
-		local width = tonumber(spec:sub(2))
-		parts[#parts + 1] = width and padded(fns[token], width) or fns[token]
+		local width, max = parse_spec(spec)
+		parts[#parts + 1] = width and padded(fns[token], width, max, cut_middle[token]) or fns[token]
 		if stat_tokens[token] then
 			parts.needs_stat = true
 			parts.needs_own = parts.needs_own or token == "mode" or token == "owner"

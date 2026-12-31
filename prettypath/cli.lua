@@ -28,6 +28,8 @@ M.color_names = {
 	{ "score", "%score% (default: #8864fc)" },
 	{ "date", "The times, %mode% and %owner% (default: #556789)" },
 	{ "size", "%size% (default: #957769)" },
+	{ "icon", "Every icon (default: each its own; none: no color)" },
+	{ "folder", "Directory icons (default: #4d70aa)" },
 }
 
 -- format tokens: name, summary, description, and an example's format and explanation; stat tokens make
@@ -40,7 +42,8 @@ M.tokens = {
 		"%path%\\t%icon% %name%", "A tab-separated path and display, for fzf --with-nth=2 --accept-nth=1" },
 	{ "icon", "The file type's icon, colored, with its trailing space",
 		"The Nerd Font icon of the file's name or extension (a folder for a directory, by its name for .git, "
-			.. "src, docs and others), in its color, with a space after it.",
+			.. "src, docs and others), in its color, with a space after it. When the file is stat'ed, an executable, "
+			.. "a fifo, a socket or a device whose name has no icon gets one for its type.",
 		"%icon%%name%", "The icon and the file name" },
 	{ "dir", "The directory part, colored; ~ under $HOME, relative under --base",
 		"The directory part of the path with its trailing /, in the dir color. Under $HOME it starts with ~, "
@@ -211,7 +214,9 @@ M.topics = {
 				.. "%TOKEN% shows one) are replaced, and any other text, % included, is printed as it is. The "
 				.. "default is %path% %icon% %dir%%name%.",
 			"A width pads a token to that many columns, its text at the right (%size:8%) or the left "
-				.. "(%name:-30%); longer text is kept whole. The tokens from %size% on make prettypath stat each "
+				.. "(%name:-30%); longer text is kept whole unless a second number limits it: %name:-30.30% pads to 30 "
+				.. "columns and cuts at 30, %dir:.40% only cuts. A cut shows an ellipsis, at the end, or in the middle "
+				.. "for %path%, %dir% and %target%. The tokens from %size% on make prettypath stat each "
 				.. "file (--stat_file=auto), and print - for a missing file or with --stat_file=false.",
 		},
 		examples = {
@@ -247,7 +252,10 @@ M.topics = {
 		description = {
 			"Changes the colors of parts of a line: NAME:#RRGGBB sets one, NAME:none prints that part plain. "
 				.. "$PRETTYPATH_COLORS takes the same list (a bad one is only a warning), and --colors wins over "
-				.. "it. Icons keep their own colors.",
+				.. "it. The names below are for the dark theme's defaults.",
+			"name:ls colors %name%, %stem% and %ext% as ls would, from LS_COLORS: by extension or name, directories, and, "
+				.. "when the format stats the file, executables, fifos, sockets and devices. What LS_COLORS does not name "
+				.. "keeps the name color.",
 		},
 		arguments = function()
 			local rows = {}
@@ -258,9 +266,28 @@ M.topics = {
 		end,
 		examples = {
 			{ "prettypath --colors=name:#a9b665,dir:none" .. INPUT, "Green names and plain directories" },
+			{ "prettypath --colors=name:ls,icon:none" .. INPUT, "Names as ls colors them, plain icons" },
 			{ "prettypath --colors=size:#d8a657 --format='%size:8% %icon% %name%'" .. INPUT, "Sizes in yellow" },
 		},
 		see_also = "prettypath help color",
+	},
+	{
+		name = "theme",
+		summary = "The --theme values: dark and light",
+		usage = { "prettypath --theme=THEME" },
+		description = {
+			"light replaces the text colors with darker ones, and darkens each icon color that is too pale to read on "
+				.. "white. Colors set with --colors, $PRETTYPATH_COLORS or your own icons file stay as they are. "
+				.. "$PRETTYPATH_THEME sets it for every run; --theme wins over it.",
+		},
+		arguments = function()
+			return value_rows(option("theme"))
+		end,
+		examples = {
+			{ "prettypath --theme=light" .. INPUT, "Colors for a light background" },
+			{ "prettypath --theme=light --colors=name:#000000" .. INPUT, "The same with black names" },
+		},
+		see_also = "prettypath help colors",
 	},
 	{
 		name = "icons",
@@ -323,6 +350,7 @@ M.topics = {
 M.environment = {
 	{ "NO_COLOR", "No colors, unless --color says otherwise" },
 	{ "PRETTYPATH_COLORS", "Colors, as --colors takes them; --colors wins over it" },
+	{ "PRETTYPATH_THEME", "dark or light, as --theme takes it; --theme wins over it" },
 	{ "PRETTYPATH_LUA", "The interpreter the make install launcher runs (default: luajit when installed)" },
 	{ "HOME", "Paths under it show ~ in %dir%" },
 	{ "XDG_CONFIG_HOME", "Where prettypath/icons is looked for (default: ~/.config)" },
@@ -428,7 +456,8 @@ local function main_page()
 				"Format tokens",
 				rows = token_rows(),
 				after = {
-					"A width pads a token: %size:8% at the right, %name:-30% at the left. The tokens from %size% on "
+					"A width pads a token: %size:8% at the right, %name:-30% at the left; %name:-30.30% also cuts it. "
+						.. "The tokens from %size% on "
 						.. "stat each file. prettypath help %TOKEN% for one, prettypath help format for the rest.",
 				},
 			},
@@ -832,13 +861,16 @@ end
 M.help_topics = help_topics
 
 local function bash()
-	local flags, valued, cases = {}, {}, {}
+	local flags, valued, separate, cases = {}, {}, {}, {}
 	for _, o in ipairs(M.options) do
 		if o.short then
 			flags[#flags + 1] = "-" .. o.short
 		end
 		if o.arg then
 			valued[#valued + 1] = "--" .. o.name .. "="
+			if o.arg ~= "BOOL" then
+				separate[#separate + 1] = "--" .. o.name
+			end
 			if o.values then
 				cases[#cases + 1] = ("    --%s) COMPREPLY=($(compgen -W '%s' -- \"$cur\")) ;;"):format(o.name, words(o.values))
 			elseif o.complete == "dir" then
@@ -918,11 +950,18 @@ _prettypath() {
   elif [[ $cur == --*=* ]]; then
     opt=${cur%%%%=*} cur=${cur#*=}
   fi
+  # "--color au": the option is the word before
+  if [[ -z $opt && $cur != -* ]] && ((COMP_CWORD > 1)); then
+    case ${COMP_WORDS[COMP_CWORD-1]} in
+      %s) opt=${COMP_WORDS[COMP_CWORD-1]} ;;
+    esac
+  fi
   # and "--colors=dir:none,name" at each ":" too
   local i=$COMP_CWORD
   [[ $cur == : ]] && ((i += 1)) && cur=""
-  while ((i > 4)) && [[ ${COMP_WORDS[i-1]} == : ]]; do ((i -= 2)); done
-  if [[ -z $opt && $i -ne $COMP_CWORD && ${COMP_WORDS[i-1]} == = && ${COMP_WORDS[i-2]} == --colors ]]; then
+  while ((i > 2)) && [[ ${COMP_WORDS[i-1]} == : ]]; do ((i -= 2)); done
+  if [[ -z $opt && $i -ne $COMP_CWORD ]] &&
+    [[ ${COMP_WORDS[i-1]} == --colors || ${COMP_WORDS[i-1]} == = && ${COMP_WORDS[i-2]} == --colors ]]; then
     _prettypath_colors "$cur" value
     return
   fi
@@ -944,6 +983,7 @@ complete -F _prettypath prettypath
 		words(colors),
 		words(M.shells),
 		words(topics),
+		table.concat(separate, "|"),
 		table.concat(cases, "\n"),
 		words(flags),
 		words(valued),

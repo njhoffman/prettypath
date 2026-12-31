@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
 
-local VERSION = "0.12.0"
+local VERSION = "0.13.0"
 
 -- Find the modules next to this script (a checkout: <root>/bin/prettypath.lua) before installed ones.
 -- Requiring them as "prettypath.*" everywhere keeps one copy of each module: bin and the library share
@@ -46,11 +46,10 @@ local prettypath = require("prettypath")
 local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
 
--- PRETTYPATH_COLORS first, so --colors wins over it; a bad one is only a warning (it may be exported for
--- programs that run prettypath for their lists)
-local ok_env, env_err = pcall(opts.apply_env)
-if not ok_env then
-	io.stderr:write("prettypath: PRETTYPATH_COLORS ignored: " .. tostring(env_err) .. "\n")
+-- PRETTYPATH_THEME and PRETTYPATH_COLORS first, so --theme and --colors win over them; a bad one is only a
+-- warning (they may be exported for programs that run prettypath for their lists)
+for _, err in ipairs(opts.apply_env()) do
+	io.stderr:write("prettypath: " .. err .. "\n")
 end
 
 -- the user's own icons; a line that cannot be used is a warning too

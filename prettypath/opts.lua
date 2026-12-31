@@ -30,6 +30,8 @@ local opts = {
   -- always | never | auto (only when stdout is a terminal) | 256 (xterm-256 escapes instead of truecolor);
   -- NO_COLOR (non-empty) makes the default never
   color        = "always",
+  -- the background the colors are for: dark or light (set it with opts.apply_theme)
+  theme        = "dark",
   -- drop this directory prefix from %dir% (nil: none)
   base         = nil,
   -- treat every path as a directory
@@ -78,6 +80,23 @@ end
 
 local color_modes = { always = true, never = true, auto = true, ["256"] = true }
 
+-- text colors for a light background (--theme=light); the defaults above are for a dark one. Icon colors are
+-- darkened as they are printed (prettypath/color.lua).
+local themes = {
+	light = {
+		missing = "#9aa5b1",
+		path_dir = "#556789",
+		path_name = "#1f6391",
+		score = "#6a3ff0",
+		date = "#556789",
+		size = "#7d5c4d",
+	},
+	dark = {},
+}
+for name, color in pairs(opts.colors) do
+	themes.dark[name] = color
+end
+
 -- --colors names -> opts.colors keys
 local color_names = {
 	dir = "path_dir",
@@ -88,7 +107,48 @@ local color_names = {
 	score = "score",
 	date = "date",
 	size = "size",
+	icon = "icon",
+	folder = "folder",
 }
+
+-- opts.colors keys set by --colors or its variable: a theme leaves them alone, in either order
+local chosen = {}
+local function apply_theme(val, source)
+	if themes[val] == nil then
+		error(source .. " takes dark or light, not '" .. val .. "'", 0)
+	end
+	local colors = {}
+	for k, v in pairs(opts.colors) do
+		colors[k] = v
+	end
+	for k, v in pairs(themes[val]) do
+		if not chosen[k] then
+			colors[k] = v
+		end
+	end
+	opts.theme, opts.colors = val, colors
+end
+
+-- set one color in a colors table; false for one that is not valid. nil in the table is no color, but for icon
+-- and folder nil is each icon's own color and false none. name:ls takes the name's color from LS_COLORS.
+local function set_color(colors, name, val)
+	local key = color_names[name]
+	local hex = type(val) == "string" and val:match("^#?(%x%x%x%x%x%x)$")
+	if key == "path_name" then
+		colors.name_ls = val == "ls" or nil
+		if val == "ls" then
+			return true
+		end
+	end
+	if key == nil or not (hex or val == "none") then
+		return false
+	end
+	colors[key] = hex and ("#" .. hex:lower()) or nil
+	if val == "none" and (key == "icon" or key == "folder") then
+		colors[key] = false
+	end
+	return true
+end
 
 -- "name:#4489bb,dir:none" merged over opts.colors, in a new table (none: no color)
 local function apply_colors(val, source)
@@ -98,21 +158,34 @@ local function apply_colors(val, source)
 	end
 	for item in val:gmatch("[^,]+") do
 		local name, color = item:match("^%s*([%a_]+):(%S+)%s*$")
-		local hex = color and color:match("^#?(%x%x%x%x%x%x)$")
-		if color_names[name or ""] == nil or not (hex or color == "none") then
+		if name == nil or not set_color(colors, name, color) then
 			error(
-				source .. " takes NAME:#RRGGBB or NAME:none (dir, name, missing, score, date, size), not '" .. item .. "'",
+				source
+					.. " takes NAME:#RRGGBB or NAME:none (dir, name, icon, folder, missing, score, date, size) or name:ls, not '"
+					.. item
+					.. "'",
 				0
 			)
 		end
-		colors[color_names[name]] = hex and ("#" .. hex:lower()) or nil
+		chosen[color_names[name]] = true
 	end
 	opts.colors = colors
 end
 
--- Apply the environment ($PRETTYPATH_COLORS, as --colors takes it). Like apply_args, only bin calls this.
+-- Apply the environment: $PRETTYPATH_THEME and $PRETTYPATH_COLORS, as --theme and --colors take them. Returns a
+-- message for each that is not valid. Like apply_args, only bin calls this.
 local function apply_env()
-	apply_colors(os.getenv("PRETTYPATH_COLORS") or "", "it")
+	local errors = {}
+	for _, var in ipairs({ { "PRETTYPATH_THEME", apply_theme }, { "PRETTYPATH_COLORS", apply_colors } }) do
+		local val = os.getenv(var[1])
+		if val and val ~= "" then
+			local ok, err = pcall(var[2], val, "it")
+			if not ok then
+				errors[#errors + 1] = var[1] .. " ignored: " .. err
+			end
+		end
+	end
+	return errors
 end
 
 -- the options prettypath/switches.lua lists, by key ("-" and "_" are the same in a name): the arg
@@ -137,7 +210,11 @@ end
 -- An unknown option, a stray argument or an invalid value is an error (the CLI reports it, exits 2).
 local function apply_args(argv)
 	local options, short_names = known_options()
-	for _, command_arg in ipairs(argv or {}) do
+	argv = argv or {}
+	local i = 0
+	while i < #argv do
+		i = i + 1
+		local command_arg = argv[i]
 		local name, val = command_arg:match("^%-%-([%w_%-]+)=(.*)$")
 		if name == nil then
 			name = command_arg:match("^%-%-([%w_%-]+)$")
@@ -159,11 +236,17 @@ local function apply_args(argv)
 			error("unknown option '--" .. name .. "' (see --help)", 0)
 		end
 		if val == nil then
-			-- a bare flag means true; an option that takes a value needs one
+			-- a bare flag means true; an option that takes a value takes the next argument (but not another long
+			-- switch, which means the value was forgotten; --delimiter=-- gives one that starts so)
 			if takes and takes ~= "BOOL" then
-				error("--" .. name .. " needs a value (--" .. name .. "=" .. takes .. ")", 0)
+				i = i + 1
+				val = argv[i]
+				if val == nil or val:sub(1, 2) == "--" then
+					error("--" .. name .. " needs a value (--" .. name .. "=" .. takes .. ")", 0)
+				end
+			else
+				val = "true"
 			end
-			val = "true"
 		end
 		if key == "format" then
 			opts.format = val
@@ -183,6 +266,8 @@ local function apply_args(argv)
 			opts.color = val
 		elseif key == "colors" then
 			apply_colors(val, "--colors")
+		elseif key == "theme" then
+			apply_theme(val:lower(), "--theme")
 		elseif key == "field" then
 			local n = val:match("^%-?%d+$") and tonumber(val)
 			if not n or n == 0 then
@@ -213,5 +298,67 @@ local function apply_args(argv)
 	return opts
 end
 
--- a metatable keeps apply_args and apply_env out of pairs(opts) (stats.config, deep_extend)
-return setmetatable(opts, { __index = { apply_args = apply_args, apply_env = apply_env } })
+-- the options a call may set for itself (pretty_path(path, { color = "never" })), with the type of each
+local per_call = {
+	format = "string",
+	color = "string",
+	colors = "table",
+	base = "string",
+	home_name = "string",
+	time_format = "string",
+	dirs = "boolean",
+	stat_file = "any",
+	color_icon = "boolean",
+	color_name = "boolean",
+	field = "number",
+	delimiter = "string",
+}
+
+-- Run fn(...) with user_opts in place of the options of those names, and put them back. An unknown name or a
+-- wrong value is an error. colors is merged: { name = "#a9b665", dir = "none" }.
+local function with(user_opts, fn, ...)
+	local set = {}
+	for key, val in pairs(user_opts) do
+		local want = per_call[key]
+		if want == nil or (want ~= "any" and type(val) ~= want) or (key == "color" and not color_modes[val]) then
+			error("prettypath: bad option " .. tostring(key) .. " = " .. tostring(val), 0)
+		end
+		set[key] = key == "stat_file" and parse_stat(val) or val
+	end
+	if set.colors then
+		local colors = {}
+		for k, v in pairs(opts.colors) do
+			colors[k] = v
+		end
+		for name, val in pairs(set.colors) do
+			if not set_color(colors, name, val) then
+				error("prettypath: bad color " .. tostring(name) .. " = " .. tostring(val), 0)
+			end
+		end
+		set.colors = colors
+	end
+	local before = {}
+	for key, val in pairs(set) do
+		before[key], opts[key] = opts[key], val
+	end
+	local ok, result = pcall(fn, ...)
+	for key in pairs(set) do
+		opts[key] = before[key]
+	end
+	if not ok then
+		error(result, 0)
+	end
+	return result
+end
+
+-- a metatable keeps the functions out of pairs(opts) (stats.config, deep_extend)
+return setmetatable(opts, {
+	__index = {
+		apply_args = apply_args,
+		apply_env = apply_env,
+		with = with,
+		apply_theme = function(val)
+			apply_theme(val, "theme")
+		end,
+	},
+})

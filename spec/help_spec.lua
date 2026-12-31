@@ -528,7 +528,7 @@ describe("zsh completion groups", function()
 		end
 		local g = groups("prettypath help ")
 		assert.are.same({ "completion", "help", "manpage" }, g.commands)
-		assert.are.same({ "color", "colors", "format", "icons", "output_stats", "stat_file" }, g.topics)
+		assert.are.same({ "color", "colors", "format", "icons", "output_stats", "stat_file", "theme" }, g.topics)
 		assert.are.equal(#cli.tokens, #g.tokens)
 	end)
 

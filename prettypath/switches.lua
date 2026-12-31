@@ -55,5 +55,12 @@ return {
 			.. "for terminals without truecolor); icons are printed either way" },
 	{ name = "colors", arg = "SPEC", complete = "colors", topic = "colors",
 		desc = "Change colors: NAME:#RRGGBB or NAME:none, comma-separated (name:#a9b665,dir:none), over "
-			.. "$PRETTYPATH_COLORS; names: dir, name, missing, score, date, size" },
+			.. "$PRETTYPATH_COLORS; names: dir, name, icon, folder, missing, score, date, size; name:ls takes the "
+			.. "name's color from LS_COLORS" },
+	{ name = "theme", arg = "THEME", values = { "dark", "light" }, default = "dark, or $PRETTYPATH_THEME", topic = "theme",
+		value_summaries = {
+			dark = "Colors for a dark background",
+			light = "Darker text and icon colors, for a light background",
+		},
+		desc = "The terminal's background the colors are for; --colors wins over it" },
 }

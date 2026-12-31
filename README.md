@@ -71,8 +71,9 @@ Format tokens:
   %access_ago%  The last access, relative (3h ago)
   %mod_ago%     The last modification, relative (3h ago)
   %create_ago%  The creation time, relative (3h ago)
-  A width pads a token: %size:8% at the right, %name:-30% at the left. The tokens from %size% on
-  stat each file. prettypath help %TOKEN% for one, prettypath help format for the rest.
+  A width pads a token: %size:8% at the right, %name:-30% at the left; %name:-30.30% also cuts it.
+  The tokens from %size% on stat each file. prettypath help %TOKEN% for one, prettypath help format
+  for the rest.
 
 Switches:
   -h, --help            Show this help, or a command's with prettypath COMMAND --help
@@ -102,12 +103,16 @@ Switches:
                         either way (always, never, auto, 256; default: always, or never with
                         NO_COLOR)
   --colors=SPEC         Change colors: NAME:#RRGGBB or NAME:none, comma-separated
-                        (name:#a9b665,dir:none), over $PRETTYPATH_COLORS; names: dir, name, missing,
-                        score, date, size
+                        (name:#a9b665,dir:none), over $PRETTYPATH_COLORS; names: dir, name, icon,
+                        folder, missing, score, date, size; name:ls takes the name's color from
+                        LS_COLORS
+  --theme=THEME         The terminal's background the colors are for; --colors wins over it (dark,
+                        light; default: dark, or $PRETTYPATH_THEME)
 
 Environment:
   NO_COLOR             No colors, unless --color says otherwise
   PRETTYPATH_COLORS    Colors, as --colors takes them; --colors wins over it
+  PRETTYPATH_THEME     dark or light, as --theme takes it; --theme wins over it
   PRETTYPATH_LUA       The interpreter the make install launcher runs (default: luajit when
                        installed)
   HOME                 Paths under it show ~ in %dir%
@@ -136,7 +141,8 @@ Run prettypath COMMAND --help, or prettypath help TOPIC, for details.
 
 <!-- /usage -->
 
-Flags can be given bare (`--dirs`) or with a value (`--dirs=false`), and `-` and `_` are the same in option
+Flags can be given bare (`--dirs`) or with a value (`--dirs=false`), a switch that needs a value takes it after `=` or
+as the next argument (`--color never`), and `-` and `_` are the same in option
 names (`--stat-file`). An unknown option, a stray argument (paths go on stdin, not on the command line) or an
 invalid value exits with status 2 and a message before any input is read.
 
@@ -158,7 +164,8 @@ invalid value exits with status 2 and a message before any input is read.
 | `%access_ago%`, `%mod_ago%`, `%create_ago%` | The same times, relative (`3h ago`) |
 
 A token with a width is padded to that many columns, its text at the right (`%size:8%`) or the left
-(`%name:-30%`); longer text is kept whole.
+(`%name:-30%`); longer text is kept whole. A second number cuts it (`%name:-30.30%`, or `%dir:.40%` alone), with an
+ellipsis at the end, or in the middle for `%path%`, `%dir%` and `%target%`.
 
 Only `%name%`-shaped tokens are read; other text, `%` included, is printed as is. The tokens from
 `%size%` on print a dimmed `-` for a missing file or with `--stat_file=false`. With a stat, a symlink whose target is
@@ -184,7 +191,7 @@ fd -0 . | prettypath -0 --format='%icon% %name%' | fzf --read0 --ansi
 
 ## Shell completion and man page
 
-`make install` writes the man page and the zsh and bash completions under `~/.local/share` (`DATA_HOME=DIR`
+`make install` writes the man page and the zsh, bash and fish completions under `~/.local/share` (`DATA_HOME=DIR`
 to change it): `man/man1/prettypath.1`, `zsh/site-functions/_prettypath` and
 `bash-completion/completions/prettypath`. By hand:
 
@@ -197,7 +204,7 @@ prettypath manpage > ~/.local/share/man/man1/prettypath.1
 
 The completions offer the commands, every switch with its description, the values of `--color`,
 `--stat_file`, `--output_stats` and `--colors` (names, then `none`), format tokens after a `%` in `--format`,
-and the topics of `prettypath help` (`format`, `color`, `colors`, `icons`, `stat_file`, `output_stats` and every token,
+and the topics of `prettypath help` (`format`, `color`, `colors`, `theme`, `icons`, `stat_file`, `output_stats` and every token,
 `prettypath help %size%`), each with a one-line summary (bash shows the words alone); zsh puts each kind in a
 group of its own.
 
@@ -244,7 +251,8 @@ prettypath.pretty_line("12\t/etc/hosts")                            -- honors op
 
 Options live in `require("prettypath.opts")` (a plain table: `opts.color = "never"`, `opts.base = "/src"`).
 Loading the library never reads the host program's `arg`; `opts.apply_args(argv)` applies command-line style
-options when wanted.
+options when wanted. One call can set `format`, `color`, `colors`, `base`, `home_name`, `time_format`, `stat_file`, `dirs`,
+`color_icon`, `color_name`, `field` and `delimiter` for itself; any other name is an error.
 
 ## For callers
 

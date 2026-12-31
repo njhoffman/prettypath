@@ -40,6 +40,7 @@ build = {
 			["prettypath.format"] = "prettypath/format.lua",
 			["prettypath.iconmap"] = "prettypath/iconmap.lua",
 			["prettypath.inspect"] = "prettypath/inspect.lua",
+			["prettypath.lscolors"] = "prettypath/lscolors.lua",
 			["prettypath.opts"] = "prettypath/opts.lua",
 			["prettypath.override"] = "prettypath/override.lua",
 			["prettypath.switches"] = "prettypath/switches.lua",

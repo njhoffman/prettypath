@@ -83,3 +83,32 @@ describe("line mode", function()
 		end
 	end)
 end)
+
+describe("paths", function()
+	it("under ~ are looked up in HOME, and printed as given", function()
+		local home = os.tmpname()
+		os.remove(home)
+		run("mkdir -p " .. home .. "/d && printf 12345 > " .. home .. "/d/f && ln -s f " .. home .. "/d/link")
+		local format = "--format='%path% %size% %target%|'"
+		local out = run("cd / && printf '~/d/f\\n~/d/link\\n~/none\\n' | HOME=" .. home .. " " .. CLI .. format)
+		local dirs = run("cd / && printf '~\\n~/d\\n~x\\n' | HOME=" .. home .. " " .. CLI .. "--format='%path% %mode%'")
+		run("rm -r " .. home)
+		assert.are.equal("~/d/f 5 B |\n~/d/link 5 B f|\n~/none - -|\n", out)
+		assert.is_truthy(dirs:match("^~ d%S+\n~/d d%S+\n~x %-\n$"), dirs)
+	end)
+
+	it("with ./ and more slashes stay relative", function()
+		assert.are.equal("a.lua\nb/c\n/d\n", (cli("--format='%dir%%name%'", ".//a.lua\n.///b/c\n/d\n")))
+	end)
+end)
+
+describe("--field", function()
+	it("takes whole decimal numbers only", function()
+		for _, bad in ipairs({ "inf", "nan", "0x2", "1.0", "1e1", "0", "-0", "+1" }) do
+			local _, err, code = cli("--field=" .. bad, "a\n")
+			assert.are.equal(2, code, bad)
+			assert.is_truthy(err:find("--field takes a field number", 1, true), bad)
+		end
+		assert.are.equal("a\tc\n", (cli("--field=-1 --format=%name%", "a\t/b/c\n")))
+	end)
+end)

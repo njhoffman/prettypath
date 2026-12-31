@@ -184,8 +184,8 @@ local function apply_args(argv)
 		elseif key == "colors" then
 			apply_colors(val, "--colors")
 		elseif key == "field" then
-			local n = tonumber(val)
-			if n == nil or n == 0 or n ~= math.floor(n) then
+			local n = val:match("^%-?%d+$") and tonumber(val)
+			if not n or n == 0 then
 				error("--field takes a field number (1 is the first, -1 the last), not '" .. val .. "'", 0)
 			end
 			opts.field = n

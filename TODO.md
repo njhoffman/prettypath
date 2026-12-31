@@ -64,11 +64,11 @@ Reviewed: 2026-12-31
 - [x] **A NUL in line mode silently cuts the record.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) `printf 'a.lua\0b.lua\0' | prettypath` prints only a.lua under Lua 5.1.
   io.lines stops at the NUL, so a forgotten -0 (`fd -0 | prettypath`) loses every path but the first. Reading in blocks
   for both modes fixes it and drops the special case; else warn on stderr. Compare speed with `make bench`.
-- [~] **`~/x` is not expanded for the stat.** (p3) [bug] (added 2026-12-31) `~/.bashrc` with `%size%` prints `-` and is dimmed as missing.
+- [x] **`~/x` is not expanded for the stat.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) `~/.bashrc` with `%size%` prints `-` and is dimmed as missing.
   Lists from shells and history often hold `~`. Expand a leading `~/` for file_stat and link_target only; %path% stays as given.
-- [~] **`.//a.lua` is shown as `/a.lua`.** (p3) [bug] (added 2026-12-31) a relative path looks absolute.
+- [x] **`.//a.lua` is shown as `/a.lua`.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) a relative path looks absolute.
   parse_path strips `./` once; strip `^%./+` instead. `find .//` and joined paths (`$dir//file`) produce these.
-- [~] **--field takes inf and hex.** (p3) [bug] (added 2026-12-31) `--field=inf` and `--field=0x2` are accepted, and inf decorates nothing.
+- [x] **--field takes inf and hex.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) `--field=inf` and `--field=0x2` are accepted, and inf decorates nothing.
   opts.lua uses tonumber and math.floor; require `^-?%d+$` and not 0.
 - [ ] **`--format FORMAT` with a space.** (p3) [feature] (added 2026-12-31) only `--format=FORMAT` works; the other form says it needs a value.
   fd, fzf and rg take both. Every valued switch could take the next argument (BOOL ones only after `=`: `--dirs x` is

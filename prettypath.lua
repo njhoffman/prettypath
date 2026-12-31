@@ -108,9 +108,8 @@ local function parse_path(line, path_type, ranked)
 		-- no slash (a relative name) or "/" itself
 		dir, name = "", pathname
 	end
-	if starts_with(dir, "./") then
-		dir = dir:sub(3)
-	end
+	-- "./x" and ".//x" are x
+	dir = dir:gsub("^%./+", "")
 	local is_base = false
 	for _, base in ipairs(base_dirs() or {}) do
 		if pathname == base.path or pathname == "./" .. base.path then
@@ -156,6 +155,11 @@ local pretty_path = function(path, user_opts, path_type)
 	if wants_stat(parts) then
 		pathinfo.statted = true
 		local filestat, broken = utils.file_stat(pathinfo.path)
+		-- "~/x" (a list from a shell or its history) is under HOME, unless there is a directory named "~"
+		if filestat == nil and not broken and home ~= "" and pathinfo.path:match("^~%f[/%z]") then
+			pathinfo.real_path = home .. pathinfo.path:sub(2)
+			filestat, broken = utils.file_stat(pathinfo.real_path)
+		end
 		if filestat == nil then
 			if collect then
 				table.insert(stats.missing, path)
@@ -175,7 +179,7 @@ local pretty_path = function(path, user_opts, path_type)
 			end
 		end
 		if parts.needs_own then
-			pathinfo.own = utils.own_stat(pathinfo.path)
+			pathinfo.own = utils.own_stat(pathinfo.real_path or pathinfo.path)
 		end
 	end
 

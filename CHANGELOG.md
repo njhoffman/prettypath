@@ -22,6 +22,9 @@ and were never tagged; their history is summarized at the end of 0.1.0.
   in luv, or, with `-0`, exit 0 without output.
 - A line with a NUL in it stays one line, whole; under Lua 5.1 everything after the NUL was dropped (`fd -0 | prettypath`
   showed one path). `-0 --line-buffered` prints each path of a slow source as it comes.
+- Paths that start with `~/` are found under HOME for `%size%`, `%mod%` and the other metadata; they showed as missing.
+- `.//a.lua` shows as `a.lua`, not `/a.lua`.
+- `--field` takes whole decimal numbers only (`inf`, `0x2` and `1.0` were accepted).
 
 ### Removed
 - The `lua-filesize` dependency: prettypath formats sizes itself.

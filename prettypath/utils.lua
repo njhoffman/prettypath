@@ -84,7 +84,7 @@ local function link_target(p)
 	if not p.statted then
 		return nil
 	end
-	return uv.fs_readlink(p.path) or (not p.missing and "" or nil)
+	return uv.fs_readlink(p.real_path or p.path) or (not p.missing and "" or nil)
 end
 
 -- %token% -> function(pathinfo); built on first use (color requires opts, which requires this module)

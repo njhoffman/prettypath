@@ -119,7 +119,8 @@ M.tokens = {
 		"The size in the size color (4.2 KB); - for a directory.", "%size:8% %icon% %name%",
 		"Sizes at the right of an 8-column field" },
 	{ "mode", "Type and permissions, as ls -l shows them",
-		"The file type and permission bits as ls -l prints them (-rw-r--r--, drwxr-xr-x), a symlink's own (lrwxrwxrwx), in the date color.",
+		"The file type and permission bits as ls -l prints them (-rw-r--r--, drwxr-xr-x), a "
+			.. "symlink's own (lrwxrwxrwx), in the date color.",
 		"%mode% %icon% %name%", "Permissions before each name" },
 	{ "owner", "The owner's user name",
 		"The user name of the file's owner (its number when it has no name), in the date color.",
@@ -138,7 +139,8 @@ M.tokens = {
 			.. "--time_format, in the date color.",
 		"%create% %icon% %name%", "When each file was created" },
 	{ "access_ago", "The last access, relative (3h ago)",
-		"How long ago the file was last read: now (under 45 seconds), 3m, 2h, 5d, 3w, 4mo or 2y ago; in 2d for a time in the future.",
+		"How long ago the file was last read: now (under 45 seconds), 3m, 2h, 5d, 3w, 4mo or 2y ago; "
+			.. "in 2d for a time in the future.",
 		"%access_ago:8% %icon% %name%", "How long since each file was read" },
 	{ "mod_ago", "The last modification, relative (3h ago)",
 		"How long ago the contents last changed: now (under 45 seconds), 3m, 2h, 5d, 3w, 4mo or 2y ago.",

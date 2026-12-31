@@ -56,12 +56,12 @@ Reviewed: 2026-12-31
 - [x] **Bidi and invisible characters pass through names.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:49) a name with U+202E prints raw, so `uni<RLO>gnp.exe` shows as `uniexe.png`.
   utils.printable replaces C0 and C1 controls only. Also replace U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F,
   U+061C, U+2028 and U+2029 in %dir%, %name%, %ext%, %stem% and %target%. %path% stays byte for byte (docs/contract.md).
-- [~] **Read errors: a traceback, a core dump, or exit 0.** (p2) [bug] (added 2026-12-31) input that cannot be read is not reported properly.
+- [x] **Read errors: a traceback, a core dump, or exit 0.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:52) input that cannot be read is not reported properly.
   `prettypath < /` prints a Lua traceback ("Is a directory", bin/prettypath.lua:98); `prettypath -0 < /` exits 0 with no
   output, since records() takes any nil from io.read as the end; `prettypath <&-` aborts in libuv (exit 134, luv 1.53)
   (probably luv's loop taking fd 0). Check the second result of io.read, report `prettypath: read error: ...` and exit 1,
   and check that stdin is open before luv loads. Write errors were fixed the same way in 0.10.0.
-- [~] **A NUL in line mode silently cuts the record.** (p3) [bug] (added 2026-12-31) `printf 'a.lua\0b.lua\0' | prettypath` prints only a.lua under Lua 5.1.
+- [x] **A NUL in line mode silently cuts the record.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) `printf 'a.lua\0b.lua\0' | prettypath` prints only a.lua under Lua 5.1.
   io.lines stops at the NUL, so a forgotten -0 (`fd -0 | prettypath`) loses every path but the first. Reading in blocks
   for both modes fixes it and drops the special case; else warn on stderr. Compare speed with `make bench`.
 - [~] **`~/x` is not expanded for the stat.** (p3) [bug] (added 2026-12-31) `~/.bashrc` with `%size%` prints `-` and is dimmed as missing.

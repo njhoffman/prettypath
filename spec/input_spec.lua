@@ -42,3 +42,44 @@ describe("characters that reorder text", function()
 		assert.are.equal(name .. "\n", cli("--format=%name%", name .. "\n"))
 	end)
 end)
+
+describe("input that cannot be read", function()
+	it("is an error with a message and exit 1, with and without -0", function()
+		for _, args in ipairs({ "", "-0 " }) do
+			local out, err, code = run(CLI .. args .. "< /")
+			assert.are.same({ "", 1 }, { out, code })
+			assert.is_truthy(err:match("^prettypath: read error: [^\n]*directory[^\n]*\n$"), err)
+		end
+	end)
+
+	it("a closed stdin or stdout too", function()
+		-- without env, which opens closed streams on /dev/null
+		local bare = "${LUA:-lua} bin/prettypath.lua "
+		local _, err, code = run(bare .. "<&-")
+		assert.are.same({ "prettypath: read error: Bad file descriptor\n", 1 }, { err, code })
+		_, err, code = run("echo a | " .. bare .. ">&-")
+		assert.are.same({ "prettypath: write error: Bad file descriptor\n", 1 }, { err, code })
+	end)
+end)
+
+describe("line mode", function()
+	it("keeps a line with NULs whole", function()
+		assert.are.equal("a.lua?b.lua?\nc\n", (cli("--format=%name%", "a.lua\0b.lua\0\nc\n")))
+	end)
+
+	it("reads lines across the read buffer, empty lines and a last line without a newline", function()
+		local long = ("x"):rep(150000)
+		assert.are.equal(long .. "\n\n\nlast\n", (cli("--format=%name%", long .. "\n\n\nlast")))
+	end)
+
+	it("shows a row of a slow source as it comes with --line-buffered, with -0 too", function()
+		for _, case in ipairs({ { "", "\\n" }, { "-0 ", "\\0" } }) do
+			-- the first row is out while the source is still open: head ends the pipeline before the sleep does
+			local start = os.time()
+			local source = "(printf 'a.lua" .. case[2] .. "'; exec sleep 20) & sleep 1; kill $! 2> /dev/null"
+			local out = run("(" .. source .. ") | " .. CLI .. case[1] .. "--line-buffered --format=%name% | head -c 5")
+			assert.are.equal("a.lua", out)
+			assert.is_true(os.time() - start < 10)
+		end
+	end)
+end)

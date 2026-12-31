@@ -21,6 +21,17 @@ if code ~= nil then
 	os.exit(code)
 end
 
+-- a standard stream that is not open (`prettypath <&-`): luv would abort on it, so ask before loading it
+-- (seek moves nothing here, and fails with another error on a pipe or a terminal)
+local EBADF = 9
+for _, stream in ipairs({ { io.stdin, "read" }, { io.stdout, "write" } }) do
+	local _, err, errno = stream[1]:seek("cur")
+	if errno == EBADF then
+		io.stderr:write("prettypath: " .. stream[2] .. " error: " .. err .. "\n")
+		os.exit(1)
+	end
+end
+
 local prettypath = require("prettypath")
 local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
@@ -44,44 +55,11 @@ if not (ok_args and ok_format) then
 	os.exit(2)
 end
 
--- input records: lines, or with --null NUL-separated records (a last one without a NUL counts)
-local function records()
-	if opts.null ~= true then
-		return io.stdin:lines()
-	end
-	local buf, pos, done = "", 1, false
-	return function()
-		while true do
-			local nul = buf:find("\0", pos, true)
-			if nul then
-				local rec = buf:sub(pos, nul - 1)
-				pos = nul + 1
-				return rec
-			end
-			if done then
-				if pos <= #buf then
-					local rec = buf:sub(pos)
-					pos = #buf + 1
-					return rec
-				end
-				return nil
-			end
-			local chunk = io.stdin:read(65536)
-			if chunk == nil then
-				done = true
-			else
-				buf = buf:sub(pos) .. chunk
-				pos = 1
-			end
-		end
-	end
-end
-
+local uv = require("luv")
 local sep = opts.null == true and "\0" or "\n"
 -- --line-buffered flushes after every record (stdio's line buffering would miss NUL-ended ones)
 local flush = opts.line_buffered == true
 
-local uv = require("luv")
 local start_ns = uv.hrtime()
 local warned = false
 -- a failed write: a closed pipe (EPIPE: fzf exited, head) ends the run quietly, anything else (a full disk)
@@ -93,6 +71,46 @@ local function check_write(ok, err, errno)
 		os.exit(1)
 	end
 	return ok
+end
+
+-- the next piece of stdin as soon as there is one (stdio would wait for a full buffer), "" at its end, or nil
+-- and an error
+local function read_chunk()
+	while true do
+		local chunk, err, name = uv.fs_read(0, 65536, -1)
+		-- EAGAIN: another program left the terminal or pipe non-blocking
+		if chunk or name ~= "EAGAIN" then
+			return chunk, err
+		end
+		uv.sleep(10)
+	end
+end
+
+-- input records, each ended by sep (a last one without it counts). Lua's own io.lines would cut a line at a NUL
+-- and take a read error for the end.
+local read_err
+local function records()
+	local buf, pos, done = "", 1, false
+	return function()
+		while true do
+			local e = buf:find(sep, pos, true)
+			if e then
+				local rec = buf:sub(pos, e - 1)
+				pos = e + 1
+				return rec
+			elseif done then
+				local rec = buf:sub(pos)
+				buf, pos = "", 1
+				return rec ~= "" and rec or nil
+			end
+			local chunk, err = read_chunk()
+			if not chunk or chunk == "" then
+				done, read_err = true, err
+			else
+				buf, pos = buf:sub(pos) .. chunk, 1
+			end
+		end
+	end
 end
 
 for line in records() do
@@ -115,6 +133,10 @@ for line in records() do
 end
 
 check_write(io.stdout:flush())
+if read_err then
+	io.stderr:write("prettypath: read error: " .. read_err .. "\n")
+	os.exit(1)
+end
 
 -- the report goes to stderr, so a pipeline (prettypath --output_stats | fzf) keeps only the paths
 if opts.output_stats == true then

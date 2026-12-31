@@ -18,6 +18,10 @@ and were never tagged; their history is summarized at the end of 0.1.0.
   target's, or `-`.
 - The help of `%access_ago%`, `%mod_ago%` and `%create_ago%` says a time under 45 seconds prints as `now` (it said `45s`).
 - `%size%` rounds up into the next unit: 1048575 bytes print `1 MB`, not `1024 KB`.
+- Input that cannot be read (a directory, a closed stdin) is an error with a message and exit 1; it was a Lua traceback, a crash
+  in luv, or, with `-0`, exit 0 without output.
+- A line with a NUL in it stays one line, whole; under Lua 5.1 everything after the NUL was dropped (`fd -0 | prettypath`
+  showed one path). `-0 --line-buffered` prints each path of a slow source as it comes.
 
 ### Removed
 - The `lua-filesize` dependency: prettypath formats sizes itself.

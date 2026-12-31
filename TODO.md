@@ -53,7 +53,7 @@ Reviewed: 2026-12-31
 
 ## Input and paths
 
-- [~] **Bidi and invisible characters pass through names.** (p2) [bug] (added 2026-12-31) a name with U+202E prints raw, so `uni<RLO>gnp.exe` shows as `uniexe.png`.
+- [x] **Bidi and invisible characters pass through names.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:49) a name with U+202E prints raw, so `uni<RLO>gnp.exe` shows as `uniexe.png`.
   utils.printable replaces C0 and C1 controls only. Also replace U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F,
   U+061C, U+2028 and U+2029 in %dir%, %name%, %ext%, %stem% and %target%. %path% stays byte for byte (docs/contract.md).
 - [~] **Read errors: a traceback, a core dump, or exit 0.** (p2) [bug] (added 2026-12-31) input that cannot be read is not reported properly.

@@ -27,6 +27,7 @@ one of these is a breaking change: agree it with fzx first. Current as of pretty
   `src`, ...); it is the same either way the directory is marked.
 - `%dir%` is relative under an absolute `--base`, starts with `~` under `$HOME`, and the base itself shows as its name.
 - `--field=-1` changes the last tab-separated field only. Since 0.10.0 a control character (a tab included)
-  in `%dir%` or `%name%` prints as `?`, so a display is always one field.
+  in `%dir%` or `%name%` prints as `?`, so a display is always one field. Since 0.11.1 so do the characters
+  that reorder text (bidi controls such as U+202E) and U+2028 and U+2029.
 - Neither format stats a file, and output is colored into a pipe unless `NO_COLOR` is set (0.10.0: in the
   colors of `PRETTYPATH_COLORS`, where a bad value is a warning on stderr, not a failure).

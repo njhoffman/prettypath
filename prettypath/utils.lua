@@ -8,13 +8,19 @@ local function time_format()
 end
 
 -- a name as it may be printed: control characters (an ESC would drive the terminal, a tab break a column) as
--- "?", as ls does. Newlines stay: a name has one only with --null, where the record keeps it.
+-- "?", as ls does, and so the characters that reorder or break the text around them: bidi controls
+-- ("uni<U+202E>gnp.exe" would show as "uniexe.png") and the line and paragraph separators. Newlines stay: a
+-- name has one only with --null, where the record keeps it.
 local function printable(s)
-	if not s:find("[%z\1-\9\11-\31\127\194]") then
+	if not s:find("[%z\1-\9\11-\31\127\194\216\226]") then
 		return s
 	end
+	s = s:gsub("[%z\1-\9\11-\31\127]", "?")
 	-- C1 controls (U+0080 to U+009F) are two bytes in UTF-8
-	return (s:gsub("[%z\1-\9\11-\31\127]", "?"):gsub("\194[\128-\159]", "?"))
+	s = s:gsub("\194[\128-\159]", "?")
+	-- U+061C; U+200E, U+200F and U+2028 to U+202E; U+2066 to U+2069
+	s = s:gsub("\216\156", "?"):gsub("\226\128[\142\143\168-\174]", "?"):gsub("\226\129[\166-\169]", "?")
+	return s
 end
 
 -- "lua" and "init" for "init.lua"; a dotfile or a directory has no extension

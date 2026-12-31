@@ -10,6 +10,8 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 ### Fixed
 - 36 icons (pdf, csv, xml, svg, vue, log, xls, cs, tex and others) used glyphs that Nerd Fonts v3 removed and showed as a
   blank box or a stray letter; they now use the current ones, in the same colors.
+- Names with characters that reorder the text (U+202E and the other bidi controls, U+2028, U+2029) print them as `?` in every
+  token but `%path%`: a file could look like a `.png` and be an `.exe`.
 
 ## [0.11.0] - 2026-12-12
 

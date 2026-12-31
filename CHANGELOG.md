@@ -25,6 +25,8 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 - Paths that start with `~/` are found under HOME for `%size%`, `%mod%` and the other metadata; they showed as missing.
 - `.//a.lua` shows as `a.lua`, not `/a.lua`.
 - `--field` takes whole decimal numbers only (`inf`, `0x2` and `1.0` were accepted).
+- The bash and fish completions offer format tokens in `--format` and color names in `--colors`, as the zsh one does, and fish
+  describes the values of `--color`, `--stat_file` and `--output_stats`.
 
 ### Removed
 - The `lua-filesize` dependency: prettypath formats sizes itself.

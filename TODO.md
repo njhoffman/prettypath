@@ -95,7 +95,7 @@ Reviewed: 2026-12-31
 
 ## Library, tests, docs and CI
 
-- [~] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) README and `completion --help` say the completions offer them; only zsh does.
+- [x] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:53) README and `completion --help` say the completions offer them; only zsh does.
   The generated bash script has `--format) COMPREPLY=()` and the same for --colors; fish offers no values for either,
   and gives --color's values no descriptions. Complete them, or correct both texts. Add specs beside the zsh ones.
 - [ ] **pretty_path ignores every per-call option but format.** (p3) [feature] (added 2026-12-31) `pretty_path(p, { color = "never" })` still prints escapes, with no error.

@@ -154,6 +154,11 @@ describe("fish completion", function()
 		for _, want in ipairs({ "--color=always", "--color=never", "--color=auto", "--color=256" }) do
 			assert.is_true(contains(values, want), want)
 		end
+		assert.is_truthy(fish("complete -C 'prettypath --color='"):find("--color=never\tNo color escapes", 1, true))
+		assert.are.same({ "--format=%name%" }, names(fish("complete -C 'prettypath --format=%na'")))
+		assert.are.same({ "--format=%icon% %name%" }, names(fish('complete -C "prettypath --format=\'%icon% %na"')))
+		assert.are.same({ "--colors=dir:none" }, names(fish("complete -C 'prettypath --colors=dir:'")))
+		assert.are.same({ "--colors=dir:none,size:" }, names(fish("complete -C 'prettypath --colors=dir:none,si'")))
 		local shells = names(fish("complete -C 'prettypath completion '"))
 		for _, want in ipairs({ "bash", "zsh", "fish" }) do
 			assert.is_true(contains(shells, want), want)

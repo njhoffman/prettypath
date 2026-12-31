@@ -255,10 +255,32 @@ describe("help and completion", function()
 			"t prettypath --stat_file = ''",
 			"t prettypath completion z",
 			"t prettypath --dirs --fi",
+			"t prettypath --format = '%icon% %mod_'",
+			't prettypath --format = "\'%icon% %na"',
+			"t prettypath --colors = da",
+			"t prettypath --colors = dir :",
+			"t prettypath --colors = dir : none,si",
+			"t prettypath --colors = dir : none,name : n",
+			"t prettypath --colors=dir:none,si",
+			"t prettypath --colors = dir : none --fo",
 		}, "\n")
 		local out = run("bash -c " .. sh_quote(driver))
 		os.remove(f)
-		assert.are.same({ "--color= --colors=", "auto", "auto true false", "zsh", "--field=" }, out_lines(out))
+		assert.are.same({
+			"--color= --colors=",
+			"auto",
+			"auto true false",
+			"zsh",
+			"--field=",
+			"%icon% %mod_ago%",
+			"%icon% %name%",
+			"date:",
+			"none",
+			"none,size:",
+			"none",
+			"dir:none,size:",
+			"--format=",
+		}, out_lines(out))
 	end)
 
 	it("rejects an unknown or missing shell", function()

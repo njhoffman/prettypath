@@ -193,7 +193,8 @@ prettypath manpage > ~/.local/share/man/man1/prettypath.1
 The completions offer the commands, every switch with its description, the values of `--color`,
 `--stat_file`, `--output_stats` and `--colors` (names, then `none`), format tokens after a `%` in `--format`,
 and the topics of `prettypath help` (`format`, `color`, `colors`, `stat_file`, `output_stats` and every token,
-`prettypath help %size%`), each with a one-line summary; zsh puts each kind in a group of its own.
+`prettypath help %size%`), each with a one-line summary (bash shows the words alone); zsh puts each kind in a
+group of its own.
 
 ## Icons
 

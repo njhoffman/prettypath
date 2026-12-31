@@ -76,7 +76,7 @@ Reviewed: 2026-12-31
 
 ## Metadata, widths and color
 
-- [~] **Emoji widths are wrong in padded columns.** (p2) [bug] (added 2026-12-31) `%name:20%` misaligns names with a rocket, a green circle or a joined emoji.
+- [x] **Emoji widths are wrong in padded columns.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:50) `%name:20%` misaligns names with a rocket, a green circle or a joined emoji.
   char_width in utils.lua has no U+1F680 to U+1F6FF or U+1F7E0 to U+1F7EB, nor the wide characters below U+1F300 (U+231A,
   U+2705, U+2B50), and counts a joined emoji (woman + ZWJ + laptop) as 4 columns. Take the ranges from Unicode's
   EastAsianWidth, and treat a ZWJ sequence as 2. Not all terminals agree on ZWJ: check tmux and fzf first.

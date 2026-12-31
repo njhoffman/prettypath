@@ -12,6 +12,8 @@ and were never tagged; their history is summarized at the end of 0.1.0.
   blank box or a stray letter; they now use the current ones, in the same colors.
 - Names with characters that reorder the text (U+202E and the other bidi controls, U+2028, U+2029) print them as `?` in every
   token but `%path%`: a file could look like a `.png` and be an `.exe`.
+- Padded columns (`%name:20%`) line up with emoji: rockets, colored circles, check marks and stars count as two columns, and
+  a joined emoji or a skin tone as one picture.
 
 ## [0.11.0] - 2026-12-12
 

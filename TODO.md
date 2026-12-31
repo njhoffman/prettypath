@@ -110,8 +110,6 @@ Reviewed: 2026-12-31
 - [x] **fish completions are not installed.** (p3) [chore] (added 2026-12-31) (done 2026-12-31 11:30) `make install-docs` writes the man page and the zsh and bash scripts only.
   Add ~/.config/fish/completions/prettypath.fish when fish is installed. Its two specs are skipped on this machine (no
   fish), so only CI runs them.
-- [ ] **Publish to LuaRocks.** (p3) [feature] (added 2026-12-31) `make rockspec` writes a release rockspec that nothing uploads.
-  With it, `luarocks install prettypath` works without a clone. Needs an API key and a decision to publish.
 - [x] **bin/prettypath_test.lua overlaps the specs.** (p3) [chore] (added 2026-12-31) (done 2026-12-31 11:30) a manual format printer that needs the checkout or an install on LUA_PATH.
   Remove it (and its CLAUDE.md lines), or make it a `make demo` that covers the newer tokens.
 

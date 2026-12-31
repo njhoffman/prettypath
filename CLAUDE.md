@@ -20,6 +20,21 @@ make install
 luarocks --local make prettypath-dev-4.rockspec
 ```
 
+## After every push
+
+Install what was pushed on both machines, without asking (`hostname -s` says which one this is):
+
+1. Here: `make install`.
+2. On the other one, `charon` from `minerva` and `minerva` from `charon`:
+   ```bash
+   ssh -o BatchMode=yes -o ConnectTimeout=10 HOST \
+     'cd ~/ghq/github.com/njhoffman/prettypath && git pull --ff-only && make install && ~/.luarocks/bin/prettypath --version'
+   ```
+3. Check that `prettypath --version` is the pushed version on both, and say so in one line.
+
+When the other machine cannot be reached, or its checkout has local changes or commits that stop the pull, leave it as
+it is and report that: no stash, reset or merge there. This rule does not allow a push; that still needs the user's word.
+
 ## Linting & Formatting
 
 ```bash

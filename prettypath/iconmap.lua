@@ -45,7 +45,7 @@ local icons = {
     name = "Default",
   },
   [".babelrc"] = {
-    icon = "ﬥ",
+    icon = "",
     color = "#cbcb41",
     name = "Babelrc",
   },
@@ -165,7 +165,7 @@ local icons = {
     name = "License",
   },
   ["R"] = {
-    icon = "ﳒ",
+    icon = "󰟔",
     color = "#358a5b",
     name = "R",
   },
@@ -310,7 +310,7 @@ local icons = {
     name = "Crystal",
   },
   ["cs"] = {
-    icon = "",
+    icon = "󰌛",
     color = "#596706",
     name = "Cs",
   },
@@ -330,7 +330,7 @@ local icons = {
     name = "Css",
   },
   ["csv"] = {
-    icon = "",
+    icon = "",
     color = "#89e051",
     name = "Csv",
   },
@@ -365,7 +365,7 @@ local icons = {
     name = "Diff",
   },
   ["doc"] = {
-    icon = "",
+    icon = "󰈬",
     color = "#185abd",
     name = "Doc",
   },
@@ -675,7 +675,7 @@ local icons = {
     name = "Markdown",
   },
   ["material"] = {
-    icon = "",
+    icon = "",
     color = "#B83998",
     name = "Material",
   },
@@ -690,7 +690,7 @@ local icons = {
     name = "Mdx",
   },
   ["mint"] = {
-    icon = "",
+    icon = "󰌪",
     color = "#87c095",
     name = "Mint",
   },
@@ -740,7 +740,7 @@ local icons = {
     name = "NodeModules",
   },
   ["opus"] = {
-    icon = "",
+    icon = "",
     color = "#F88A02",
     name = "OPUS",
   },
@@ -765,7 +765,7 @@ local icons = {
     name = "PackedResource",
   },
   ["pdf"] = {
-    icon = "",
+    icon = "",
     color = "#b30b00",
     name = "Pdf",
   },
@@ -795,7 +795,7 @@ local icons = {
     name = "Pp",
   },
   ["ppt"] = {
-    icon = "",
+    icon = "󰈧",
     color = "#cb4a32",
     name = "Ppt",
   },
@@ -845,7 +845,7 @@ local icons = {
     name = "Pyo",
   },
   ["r"] = {
-    icon = "ﳒ",
+    icon = "󰟔",
     color = "#358a5b",
     name = "R",
   },
@@ -875,7 +875,7 @@ local icons = {
     name = "Rmd",
   },
   ["rproj"] = {
-    icon = "鉶",
+    icon = "󰗆",
     color = "#358a5b",
     name = "Rproj",
     double = true
@@ -961,7 +961,7 @@ local icons = {
     name = "Suo",
   },
   ["sv"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "SystemVerilog",
   },
@@ -971,12 +971,12 @@ local icons = {
     name = "Svelte",
   },
   ["svh"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "SystemVerilog",
   },
   ["svg"] = {
-    icon = "ﰟ",
+    icon = "󰜡",
     color = "#FFB13B",
     name = "Svg",
   },
@@ -991,12 +991,12 @@ local icons = {
     name = "Tor",
   },
   ["tbc"] = {
-    icon = "﯑",
+    icon = "󰛓",
     color = "#1e5cb3",
     name = "Tcl",
   },
   ["tcl"] = {
-    icon = "﯑",
+    icon = "󰛓",
     color = "#1e5cb3",
     name = "Tcl",
   },
@@ -1006,7 +1006,7 @@ local icons = {
     name = "Terminal",
   },
   ["tex"] = {
-    icon = "ﭨ",
+    icon = "",
     color = "#3D6117",
     name = "Tex",
   },
@@ -1026,7 +1026,7 @@ local icons = {
     name = "Ts",
   },
   ["tscn"] = {
-    icon = "",
+    icon = "",
     color = "#a074c4",
     name = "TextScene",
   },
@@ -1041,27 +1041,27 @@ local icons = {
     name = "Twig",
   },
   ["txt"] = {
-    icon = "",
+    icon = "󰈙",
     color = "#89e051",
     name = "Txt",
   },
   ["v"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "Verilog",
   },
   ["vh"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "Verilog",
   },
   ["vhd"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "VHDL",
   },
   ["vhdl"] = {
-    icon = "",
+    icon = "󰍛",
     color = "#019833",
     name = "VHDL",
   },
@@ -1071,7 +1071,7 @@ local icons = {
     name = "Vim",
   },
   ["vue"] = {
-    icon = "﵂",
+    icon = "",
     color = "#8dc149",
     name = "Vue",
   },
@@ -1086,7 +1086,7 @@ local icons = {
     name = "Webp",
   },
   ["webpack"] = {
-    icon = "ﰩ",
+    icon = "󰜫",
     color = "#519aba",
     name = "Webpack",
   },
@@ -1096,12 +1096,12 @@ local icons = {
     name = "XcPlayground",
   },
   ["xls"] = {
-    icon = "",
+    icon = "󰈛",
     color = "#207245",
     name = "Xls",
   },
   ["xml"] = {
-    icon = "謹",
+    icon = "󰗀",
     color = "#e37933",
     name = "Xml",
     double = true,
@@ -1132,7 +1132,7 @@ local icons = {
     name = "Zsh",
   },
   ["sol"] = {
-    icon = "ﲹ",
+    icon = "",
     color = "#519aba",
     name = "Solidity",
   },
@@ -1142,7 +1142,7 @@ local icons = {
     name = "Env",
   },
   ["prisma"] = {
-    icon = "卑",
+    icon = "",
     color = "#ffffff",
     name = "Prisma",
   },
@@ -1152,7 +1152,7 @@ local icons = {
     name = "Lock",
   },
   ["log"] = {
-    icon = "",
+    icon = "󰌱",
     color = "#ffffff",
     name = "Log",
   },

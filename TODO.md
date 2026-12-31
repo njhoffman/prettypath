@@ -14,7 +14,7 @@ Reviewed: 2026-12-31
 
 ## Icons and the devicons sync
 
-- [ ] **36 icons use codepoints Nerd Fonts v3 removed.** (p1) [bug] (added 2026-12-31) pdf, csv, xml, svg, vue, log, xls and others draw a blank box, or an Arabic or CJK letter.
+- [x] **36 icons use codepoints Nerd Fonts v3 removed.** (p1) [bug] (added 2026-12-31) (done 2026-12-31 10:49) pdf, csv, xml, svg, vue, log, xls and others draw a blank box, or an Arabic or CJK letter.
   Nerd Fonts 3.0 dropped the old Material Design range U+F500 to U+FD46 (moved to U+F0001 and up). Checked against
   the 3.5.1 glyphnames.json: cs, csv, doc, log, material, mint, opus, out, pdf, ppt, prisma, r, rproj, sol, stderr,
   stdout, sublime-completions, sublime-snippet, sv, svg, svh, tbc, tcl, tex, timestamp, tmPreferences, tscn, v, vh, vhd,
@@ -53,22 +53,22 @@ Reviewed: 2026-12-31
 
 ## Input and paths
 
-- [ ] **Bidi and invisible characters pass through names.** (p2) [bug] (added 2026-12-31) a name with U+202E prints raw, so `uni<RLO>gnp.exe` shows as `uniexe.png`.
+- [~] **Bidi and invisible characters pass through names.** (p2) [bug] (added 2026-12-31) a name with U+202E prints raw, so `uni<RLO>gnp.exe` shows as `uniexe.png`.
   utils.printable replaces C0 and C1 controls only. Also replace U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F,
   U+061C, U+2028 and U+2029 in %dir%, %name%, %ext%, %stem% and %target%. %path% stays byte for byte (docs/contract.md).
-- [ ] **Read errors: a traceback, a core dump, or exit 0.** (p2) [bug] (added 2026-12-31) input that cannot be read is not reported properly.
+- [~] **Read errors: a traceback, a core dump, or exit 0.** (p2) [bug] (added 2026-12-31) input that cannot be read is not reported properly.
   `prettypath < /` prints a Lua traceback ("Is a directory", bin/prettypath.lua:98); `prettypath -0 < /` exits 0 with no
   output, since records() takes any nil from io.read as the end; `prettypath <&-` aborts in libuv (exit 134, luv 1.53)
   (probably luv's loop taking fd 0). Check the second result of io.read, report `prettypath: read error: ...` and exit 1,
   and check that stdin is open before luv loads. Write errors were fixed the same way in 0.10.0.
-- [ ] **A NUL in line mode silently cuts the record.** (p3) [bug] (added 2026-12-31) `printf 'a.lua\0b.lua\0' | prettypath` prints only a.lua under Lua 5.1.
+- [~] **A NUL in line mode silently cuts the record.** (p3) [bug] (added 2026-12-31) `printf 'a.lua\0b.lua\0' | prettypath` prints only a.lua under Lua 5.1.
   io.lines stops at the NUL, so a forgotten -0 (`fd -0 | prettypath`) loses every path but the first. Reading in blocks
   for both modes fixes it and drops the special case; else warn on stderr. Compare speed with `make bench`.
-- [ ] **`~/x` is not expanded for the stat.** (p3) [bug] (added 2026-12-31) `~/.bashrc` with `%size%` prints `-` and is dimmed as missing.
+- [~] **`~/x` is not expanded for the stat.** (p3) [bug] (added 2026-12-31) `~/.bashrc` with `%size%` prints `-` and is dimmed as missing.
   Lists from shells and history often hold `~`. Expand a leading `~/` for file_stat and link_target only; %path% stays as given.
-- [ ] **`.//a.lua` is shown as `/a.lua`.** (p3) [bug] (added 2026-12-31) a relative path looks absolute.
+- [~] **`.//a.lua` is shown as `/a.lua`.** (p3) [bug] (added 2026-12-31) a relative path looks absolute.
   parse_path strips `./` once; strip `^%./+` instead. `find .//` and joined paths (`$dir//file`) produce these.
-- [ ] **--field takes inf and hex.** (p3) [bug] (added 2026-12-31) `--field=inf` and `--field=0x2` are accepted, and inf decorates nothing.
+- [~] **--field takes inf and hex.** (p3) [bug] (added 2026-12-31) `--field=inf` and `--field=0x2` are accepted, and inf decorates nothing.
   opts.lua uses tonumber and math.floor; require `^-?%d+$` and not 0.
 - [ ] **`--format FORMAT` with a space.** (p3) [feature] (added 2026-12-31) only `--format=FORMAT` works; the other form says it needs a value.
   fd, fzf and rg take both. Every valued switch could take the next argument (BOOL ones only after `=`: `--dirs x` is
@@ -76,17 +76,17 @@ Reviewed: 2026-12-31
 
 ## Metadata, widths and color
 
-- [ ] **Emoji widths are wrong in padded columns.** (p2) [bug] (added 2026-12-31) `%name:20%` misaligns names with a rocket, a green circle or a joined emoji.
+- [~] **Emoji widths are wrong in padded columns.** (p2) [bug] (added 2026-12-31) `%name:20%` misaligns names with a rocket, a green circle or a joined emoji.
   char_width in utils.lua has no U+1F680 to U+1F6FF or U+1F7E0 to U+1F7EB, nor the wide characters below U+1F300 (U+231A,
   U+2705, U+2B50), and counts a joined emoji (woman + ZWJ + laptop) as 4 columns. Take the ranges from Unicode's
   EastAsianWidth, and treat a ZWJ sequence as 2. Not all terminals agree on ZWJ: check tmux and fzf first.
-- [ ] **%mode% shows a symlink's target.** (p3) [bug] (added 2026-12-31) the help says "as ls -l shows them", but a link prints `-rw-r--r--`, never `lrwxrwxrwx`.
+- [~] **%mode% shows a symlink's target.** (p3) [bug] (added 2026-12-31) the help says "as ls -l shows them", but a link prints `-rw-r--r--`, never `lrwxrwxrwx`.
   file_stat follows links, so the `link` entry of type_chars is unreachable; a broken link prints `-` though lstat
   has its mode and owner. Use fs_lstat for %mode% and %owner%, at one more call per path only when they are in the format.
-- [ ] **1048575 bytes prints as "1024 KB".** (p3) [bug] (added 2026-12-31) lua-filesize picks the unit before it rounds; the same at 1024 MB.
+- [~] **1048575 bytes prints as "1024 KB".** (p3) [bug] (added 2026-12-31) lua-filesize picks the unit before it rounds; the same at 1024 MB.
   The library's last release is 0.1.1 and we use one call of it. A small local function fixes this, drops a dependency
   and allows fixed decimals so columns line up.
-- [ ] **Help says times print "45s"; the code prints "now".** (p3) [docs] (added 2026-12-31) the %access_ago%, %mod_ago% and %create_ago% pages list a form that does not exist.
+- [~] **Help says times print "45s"; the code prints "now".** (p3) [docs] (added 2026-12-31) the %access_ago%, %mod_ago% and %create_ago% pages list a form that does not exist.
   format.lua's span has no seconds unit: under 45 s is "now". Fix the three texts in cli.lua, then `make readme`.
 - [ ] **Truncate long tokens.** (p3) [feature] (added 2026-12-31) a width only pads, so one long name breaks the columns.
   For example `%name:-30.30%` (printf's precision), cut by display width with an ellipsis; `%dir%` might cut in the middle.
@@ -95,7 +95,7 @@ Reviewed: 2026-12-31
 
 ## Library, tests, docs and CI
 
-- [ ] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) README and `completion --help` say the completions offer them; only zsh does.
+- [~] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) README and `completion --help` say the completions offer them; only zsh does.
   The generated bash script has `--format) COMPREPLY=()` and the same for --colors; fish offers no values for either,
   and gives --color's values no descriptions. Complete them, or correct both texts. Add specs beside the zsh ones.
 - [ ] **pretty_path ignores every per-call option but format.** (p3) [feature] (added 2026-12-31) `pretty_path(p, { color = "never" })` still prints escapes, with no error.

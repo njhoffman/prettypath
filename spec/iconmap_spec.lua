@@ -143,4 +143,23 @@ describe("icon keys", function()
 		end
 		assert.are.equal("Vagrantfile", require("prettypath.devicons").get("Vagrantfile").name)
 	end)
+
+	-- Nerd Fonts 3.0 removed the old Material Design glyphs, U+F500 to U+FD46 (they moved to U+F0001 and up)
+	it("use no glyph that Nerd Fonts v3 removed", function()
+		require("prettypath")
+		local glyphs = {}
+		for key, entry in pairs(require("prettypath.iconmap").icons) do
+			glyphs[key] = entry.icon
+		end
+		for name, glyph in pairs(require("prettypath.override").directories) do
+			glyphs["directory " .. name] = glyph
+		end
+		for key, glyph in pairs(glyphs) do
+			-- three UTF-8 bytes: EF 94 80 (U+F500) to EF B5 86 (U+FD46)
+			for a, b in glyph:gmatch("\239([\128-\191])([\128-\191])") do
+				local c = 0xF000 + (a:byte() - 128) * 64 + b:byte() - 128
+				assert.is_false(c >= 0xF500 and c <= 0xFD46, ("%s: U+%X"):format(key, c))
+			end
+		end
+	end)
 end)

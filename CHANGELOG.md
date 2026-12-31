@@ -6,6 +6,11 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+
+### Fixed
+- 36 icons (pdf, csv, xml, svg, vue, log, xls, cs, tex and others) used glyphs that Nerd Fonts v3 removed and showed as a
+  blank box or a stray letter; they now use the current ones, in the same colors.
+
 ## [0.11.0] - 2026-12-12
 
 ### Added

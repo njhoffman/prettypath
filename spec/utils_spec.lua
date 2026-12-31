@@ -127,4 +127,22 @@ describe("utils", function()
 			assert.is_truthy(result:match("path.txt") or result:match("path"))
 		end)
 	end)
+
+	describe("compile_format", function()
+		local p = { path = "/a/b.lua", dir = "/a/", name = "b.lua" }
+
+		it("gives the same line for a format too long for one function", function()
+			local unit = "%name%-%path%;"
+			local short = utils.format_path(p, { format = unit })
+			assert.are.equal(short:rep(40), utils.format_path(p, { format = unit:rep(40) }))
+			assert.is_nil(utils.compile_format(unit:rep(40)).line)
+			assert.is_function(utils.compile_format(unit).line)
+		end)
+
+		it("takes any text literally, and an empty format", function()
+			local text = "']] .. x %d \\ \"%"
+			assert.are.equal(text, utils.format_path(p, { format = text }))
+			assert.are.equal("", utils.format_path(p, { format = "" }))
+		end)
+	end)
 end)

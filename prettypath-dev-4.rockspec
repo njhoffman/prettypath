@@ -42,6 +42,7 @@ build = {
 			["prettypath.inspect"] = "prettypath/inspect.lua",
 			["prettypath.opts"] = "prettypath/opts.lua",
 			["prettypath.override"] = "prettypath/override.lua",
+			["prettypath.switches"] = "prettypath/switches.lua",
 			["prettypath.utils"] = "prettypath/utils.lua",
 		},
 	},

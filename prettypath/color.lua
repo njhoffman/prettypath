@@ -80,18 +80,31 @@ local to_ansi = function(text, color, cterm)
 	return ansi .. text .. "\27[0m"
 end
 
+-- icon entry -> its colored text, per color mode (entries are few, paths are many)
+local rendered = {}
 local color_icon = function(icon_data, is_missing)
+	if not is_missing and opts.color_icon ~= false then
+		local mode = color_mode()
+		local cache = rendered[mode]
+		if cache == nil then
+			cache = setmetatable({}, { __mode = "k" })
+			rendered[mode] = cache
+		end
+		local text = cache[icon_data]
+		if text == nil then
+			text = to_ansi(icon_data.icon .. (icon_data.double and "" or " "), icon_data.color, icon_data.cterm_color)
+			cache[icon_data] = text
+		end
+		return text
+	end
 	-- lua converts \ followed by decimal number to ASCII equivalent
 	-- use \27 to obtain the bash \033 ESC character
 	local icon_space = icon_data.double and "" or " "
 	local icon = icon_data.icon .. icon_space
 	if is_missing then
 		return to_ansi(icon, opts.colors.missing)
-	elseif opts.color_icon ~= false then
-		return to_ansi(icon, icon_data.color, icon_data.cterm_color)
-	else
-		return icon
 	end
+	return icon
 end
 
 -- color_name = false prints the name plain; otherwise path_name, or the missing color for a missing file

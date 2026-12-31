@@ -389,7 +389,10 @@ describe("--line-buffered", function()
 
 	it("sends each line as it is made, not when the input ends", function()
 		assert.is_true(early("--line-buffered", 300))
-		assert.is_false(early("", 10))
+	end)
+
+	it("and without it the rows of a slow source do not wait for more input either", function()
+		assert.is_true(early("", 300))
 	end)
 end)
 

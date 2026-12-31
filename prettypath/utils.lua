@@ -1,6 +1,5 @@
 local uv = require("luv") -- "luv" when stand-alone, "uv" in luvi apps
 local format = require("prettypath.format")
-local inspect = require("prettypath.inspect")
 
 -- opts.time_format (strftime) for %access%, %mod% and %create%; read per call, so a library caller can change it
 local function time_format()
@@ -89,6 +88,7 @@ end
 
 -- %token% -> function(pathinfo); built on first use (color requires opts, which requires this module)
 local token_formatters
+local last_dir, last_printable
 local function formatters()
 	if token_formatters then
 		return token_formatters
@@ -105,7 +105,11 @@ local function formatters()
 			return color.icon(p.icon_data, p.missing)
 		end,
 		dir = function(p)
-			return color.dir(printable(p.dir), p.missing)
+			-- a list has many paths of one directory in a row
+			if p.dir ~= last_dir then
+				last_dir, last_printable = p.dir, printable(p.dir)
+			end
+			return color.dir(last_printable, p.missing)
 		end,
 		name = function(p)
 			return color.name(printable(p.name), p.missing)
@@ -157,9 +161,9 @@ end
 
 local M = {}
 
--- M.file_stat(path): mtime, ctime, atime, btime (birth; the ctime where the filesystem keeps none), size
--- and type, or nil and true for a broken symlink (nil and false for any other path that cannot be read)
-M.file_stat = function(path)
+-- M.stat_into(p, path): set mtime, ctime, atime, btime (birth; the ctime where the filesystem keeps none), size,
+-- mode, uid and stat_type of p from path's stat. true, or false and whether path is a broken symlink.
+M.stat_into = function(p, path)
 	-- luarocks install luv
 	local stat, _, errname = uv.fs_stat(path)
 
@@ -167,22 +171,27 @@ M.file_stat = function(path)
 		-- a symlink whose target is gone (or that loops): fs_stat follows it and fails, fs_lstat sees the link
 		-- itself. Any other failure (EACCES: a target in an unreadable directory) says nothing about the target
 		if errname ~= "ENOENT" and errname ~= "ELOOP" and errname ~= "ENOTDIR" then
-			return nil, false
+			return false, false
 		end
 		local link = uv.fs_lstat(path)
-		return nil, link ~= nil and link.type == "link"
+		return false, link ~= nil and link.type == "link"
 	end
 	local birth = stat.birthtime
-	return {
-		mtime = stat.mtime.sec,
-		ctime = stat.ctime.sec,
-		atime = stat.atime.sec,
-		btime = birth and birth.sec > 0 and birth.sec or stat.ctime.sec,
-		size = stat.size,
-		type = stat.type,
-		mode = stat.mode,
-		uid = stat.uid,
-	}
+	p.mtime, p.ctime, p.atime = stat.mtime.sec, stat.ctime.sec, stat.atime.sec
+	p.btime = birth and birth.sec > 0 and birth.sec or p.ctime
+	p.size, p.mode, p.uid, p.stat_type = stat.size, stat.mode, stat.uid, stat.type
+	return true
+end
+
+-- M.file_stat(path): the same in a new table, its type as `type`; or nil and whether path is a broken symlink
+M.file_stat = function(path)
+	local t = {}
+	local found, broken = M.stat_into(t, path)
+	if not found then
+		return nil, broken
+	end
+	t.type, t.stat_type = t.stat_type, nil
+	return t
 end
 
 -- M.own_stat(path): mode, uid and stat_type of the path itself, a symlink not followed; nil when it is missing
@@ -290,6 +299,24 @@ local function padded(fn, width)
 		return width < 0 and text .. pad or pad .. text
 	end
 end
+
+-- the parts as one function(pathinfo) -> line: its body is a single concatenation, `p1 .. (p2(p) or "") .. ...`,
+-- which saves a loop, a table and a call per path. nil for a format with too many parts for one (Lua allows a
+-- function 60 upvalues).
+local function compile_line(parts)
+	if #parts == 0 or #parts > 50 then
+		return nil
+	end
+	local names, terms = {}, {}
+	for i, part in ipairs(parts) do
+		names[i] = "p" .. i
+		terms[i] = type(part) == "string" and names[i] or ("(%s(p) or '')"):format(names[i])
+	end
+	local list = table.concat(names, ", ")
+	local source = ("local %s = ... return function(p) return '' .. %s end"):format(list, table.concat(terms, " .. "))
+	return (loadstring or load)(source)(unpack(parts))
+end
+
 M.compile_format = function(fmt)
 	if compiled[fmt] then
 		return compiled[fmt]
@@ -324,6 +351,7 @@ M.compile_format = function(fmt)
 	if pos <= #fmt then
 		parts[#parts + 1] = fmt:sub(pos)
 	end
+	parts.line = compile_line(parts)
 	compiled[fmt] = parts
 	return parts
 end
@@ -334,7 +362,14 @@ M.format_path = function(pathinfo, user_config)
 	if user_config ~= nil and user_config.format ~= nil then
 		fmt = user_config.format
 	end
-	local parts = M.compile_format(fmt)
+	return M.render(M.compile_format(fmt), pathinfo)
+end
+
+-- M.render(parts, pathinfo): the line for a compiled format
+M.render = function(parts, pathinfo)
+	if parts.line then
+		return parts.line(pathinfo)
+	end
 	local out = {}
 	for i = 1, #parts do
 		local part = parts[i]
@@ -361,7 +396,7 @@ M.deep_extend = function(t1, t2)
 end
 
 M.inspect = function(obj)
-	return inspect.inspect(obj)
+	return require("prettypath.inspect").inspect(obj)
 end
 
 return M

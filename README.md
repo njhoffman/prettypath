@@ -91,8 +91,8 @@ Switches:
                         the other fields through; a line without field N is printed unchanged
   --delimiter=D         The field separator for --field, taken literally; \t as typed is a tab
                         (default: tab)
-  --line-buffered       Flush after every record, so a consumer on a slow source shows rows as they
-                        come
+  --line-buffered       Flush after every record; without it, the rows of what has been read so far
+                        go out together
   --time_format=FORMAT  The strftime format of %access%, %mod% and %create%; %F %R gives 2026-11-10
                         17:45 (default: %x %X, the locale's date and time)
   -0, --null            Records are separated by NUL, in and out (fd -0, find -print0, fzf --read0),

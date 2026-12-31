@@ -17,13 +17,9 @@ local stats = {
 -- the icon for a symlink whose target is gone (nf-md-link_variant_off)
 local broken_link = { icon = "󰌺", color = "#334455", cterm_color = "238", name = "BrokenLink" }
 
-local function parse_score(score)
-	score = tonumber(score) or 0
-	return string.format("%6.2f", score)
-end
-
 -- without a trailing slash (HOME=/home/me/)
 local home = (os.getenv("HOME") or ""):gsub("/+$", "")
+local home_slash = home .. "/"
 
 -- plain prefix test (no Lua patterns: paths are full of magic characters)
 local function starts_with(str, prefix)
@@ -111,7 +107,9 @@ local function parse_path(line, path_type, ranked)
 	-- "./x" and ".//x" are x
 	dir = dir:gsub("^%./+", "")
 	local is_base = false
-	for _, base in ipairs(base_dirs() or {}) do
+	local bases = base_dirs()
+	for i = 1, bases and #bases or 0 do
+		local base = bases[i]
 		if pathname == base.path or pathname == "./" .. base.path then
 			dir, is_base = "", true
 			break
@@ -120,13 +118,19 @@ local function parse_path(line, path_type, ranked)
 			break
 		end
 	end
-	if home ~= "" and (dir == home .. "/" or starts_with(dir, home .. "/")) then
+	if home ~= "" and starts_with(dir, home_slash) then
 		dir = opts.home_name .. dir:sub(#home + 1)
 	elseif home ~= "" and pathname == home and not is_base then
 		-- HOME itself (zoxide and fzx's dirs list it): "~", unless it is the --base, shown by its name
 		dir, name = "", opts.home_name
 	end
-	return { dir = dir, name = name, score = parse_score(score), path = pathname, type = path_type }
+	return {
+		dir = dir,
+		name = name,
+		score = ranked and ("%6.2f"):format(tonumber(score) or 0) or nil,
+		path = pathname,
+		type = path_type,
+	}
 end
 
 -- stat_file = "auto" stats only for formats with a metadata token (%size%, %mod%, ...)
@@ -154,29 +158,21 @@ local pretty_path = function(path, user_opts, path_type)
 
 	if wants_stat(parts) then
 		pathinfo.statted = true
-		local filestat, broken = utils.file_stat(pathinfo.path)
+		local found, broken = utils.stat_into(pathinfo, pathinfo.path)
 		-- "~/x" (a list from a shell or its history) is under HOME, unless there is a directory named "~"
-		if filestat == nil and not broken and home ~= "" and pathinfo.path:match("^~%f[/%z]") then
+		if not found and not broken and home ~= "" and pathinfo.path:match("^~%f[/%z]") then
 			pathinfo.real_path = home .. pathinfo.path:sub(2)
-			filestat, broken = utils.file_stat(pathinfo.real_path)
+			found, broken = utils.stat_into(pathinfo, pathinfo.real_path)
 		end
-		if filestat == nil then
+		if not found then
 			if collect then
 				table.insert(stats.missing, path)
 			end
 			pathinfo.missing = true
 			pathinfo.broken = broken
-		else
-			for name, val in pairs(filestat) do
-				if name ~= "type" then
-					pathinfo[name] = val
-				end
-			end
+		elseif pathinfo.type == nil and pathinfo.stat_type == "directory" then
 			-- the stat marks a directory the input did not (no trailing "/"); an explicit type wins
-			pathinfo.stat_type = filestat.type
-			if pathinfo.type == nil and filestat.type == "directory" then
-				pathinfo.type = "directory"
-			end
+			pathinfo.type = "directory"
 		end
 		if parts.needs_own then
 			pathinfo.own = utils.own_stat(pathinfo.real_path or pathinfo.path)
@@ -189,8 +185,7 @@ local pretty_path = function(path, user_opts, path_type)
 		table.insert(stats.unassigned, path)
 	end
 
-	local parsed_str = utils.format_path(pathinfo, user_opts)
-	return parsed_str
+	return utils.render(parts, pathinfo)
 end
 
 -- split on a literal delimiter (not a pattern); "" yields one empty field

@@ -115,13 +115,13 @@ local function apply_env()
 	apply_colors(os.getenv("PRETTYPATH_COLORS") or "", "it")
 end
 
--- the options prettypath/cli.lua describes, by key ("-" and "_" are the same in a name): the arg
+-- the options prettypath/switches.lua lists, by key ("-" and "_" are the same in a name): the arg
 -- placeholder, or false for a flag without a value
 local known, shorts
 local function known_options()
 	if known == nil then
 		known, shorts = {}, {}
-		for _, o in ipairs(require("prettypath.cli").options) do
+		for _, o in ipairs(require("prettypath.switches")) do
 			local key = o.name:gsub("%-", "_")
 			known[key] = o.arg or false
 			if o.short then

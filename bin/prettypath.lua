@@ -11,15 +11,25 @@ if root then
 	package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 end
 
--- commands (completion, manpage, help), --help and --version run before the rest loads (prettypath.cli has no
--- dependencies)
-local cli = require("prettypath.cli")
-cli.version = VERSION
-local code = cli.run(arg, io.stdout, io.stderr)
-if code ~= nil then
-	io.stdout:flush()
-	os.exit(code)
+-- commands (completion, manpage, help), --help and --version run alone, before the rest loads. Only they load
+-- prettypath.cli, the largest module, which a list does not need.
+local before_paths = { ["-h"] = true, ["--help"] = true, ["-v"] = true, ["--version"] = true }
+local needs_cli = arg[1] ~= nil and arg[1]:sub(1, 1) ~= "-"
+for _, a in ipairs(arg) do
+	needs_cli = needs_cli or before_paths[a]
 end
+if needs_cli then
+	local cli = require("prettypath.cli")
+	cli.version = VERSION
+	local code = cli.run(arg, io.stdout, io.stderr)
+	if code ~= nil then
+		io.stdout:flush()
+		os.exit(code)
+	end
+end
+
+-- the live data is small and each path leaves only garbage: collect at 4 times the live size, not 2
+collectgarbage("setpause", 400)
 
 -- a standard stream that is not open (`prettypath <&-`): luv would abort on it, so ask before loading it
 -- (seek moves nothing here, and fails with another error on a pipe or a terminal)
@@ -86,6 +96,18 @@ local function read_chunk()
 	end
 end
 
+-- finished rows, written together: before waiting for more input, so rows of a slow source show as they come,
+-- and every so often in a long run of input. false when the reader is gone.
+local rows, row_count = {}, 0
+local function write_rows()
+	if row_count == 0 then
+		return true
+	end
+	local text = table.concat(rows, "", 1, row_count)
+	row_count = 0
+	return check_write(io.write(text)) and check_write(io.stdout:flush())
+end
+
 -- input records, each ended by sep (a last one without it counts). Lua's own io.lines would cut a line at a NUL
 -- and take a read error for the end.
 local read_err
@@ -103,6 +125,9 @@ local function records()
 				buf, pos = "", 1
 				return rec ~= "" and rec or nil
 			end
+			if not write_rows() then
+				return nil
+			end
 			local chunk, err = read_chunk()
 			if not chunk or chunk == "" then
 				done, read_err = true, err
@@ -113,12 +138,13 @@ local function records()
 	end
 end
 
+local pretty_line = prettypath.pretty_line
 for line in records() do
 	-- a CRLF list (from Windows) ends its lines in CR; with --null a record is exact
 	if not opts.null and line:byte(-1) == 13 then
 		line = line:sub(1, -2)
 	end
-	local ok, out = pcall(prettypath.pretty_line, line)
+	local ok, out = pcall(pretty_line, line)
 	if not ok then
 		-- never drop a record: a consumer pairing output with input relies on one record per path
 		if not warned then
@@ -127,12 +153,14 @@ for line in records() do
 		end
 		out = line
 	end
-	if not check_write(io.write(out, sep)) or (flush and not check_write(io.stdout:flush())) then
+	rows[row_count + 1], rows[row_count + 2] = out, sep
+	row_count = row_count + 2
+	if (flush or row_count >= 512) and not write_rows() then
 		break
 	end
 end
 
-check_write(io.stdout:flush())
+write_rows()
 if read_err then
 	io.stderr:write("prettypath: read error: " .. read_err .. "\n")
 	os.exit(1)

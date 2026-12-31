@@ -6,6 +6,12 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+
+### Changed
+- Faster (Lua 5.1, 20,000 paths, against 0.11.1): about 20% less time to start, 35 to 40% less per path, 30% less with sizes and
+  ages. The output is the same.
+- Rows of a slow source show as soon as their input arrives, without `--line-buffered` too.
+
 ## [0.11.1] - 2026-12-31
 
 ### Fixed

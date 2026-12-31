@@ -16,6 +16,7 @@ and were never tagged; their history is summarized at the end of 0.1.0.
   a joined emoji or a skin tone as one picture.
 - `%mode%` and `%owner%` show a symlink's own (`lrwxrwxrwx`), as `ls -l` does, for a broken one too; they showed its
   target's, or `-`.
+- The help of `%access_ago%`, `%mod_ago%` and `%create_ago%` says a time under 45 seconds prints as `now` (it said `45s`).
 
 ## [0.11.0] - 2026-12-12
 

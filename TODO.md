@@ -86,7 +86,7 @@ Reviewed: 2026-12-31
 - [~] **1048575 bytes prints as "1024 KB".** (p3) [bug] (added 2026-12-31) lua-filesize picks the unit before it rounds; the same at 1024 MB.
   The library's last release is 0.1.1 and we use one call of it. A small local function fixes this, drops a dependency
   and allows fixed decimals so columns line up.
-- [~] **Help says times print "45s"; the code prints "now".** (p3) [docs] (added 2026-12-31) the %access_ago%, %mod_ago% and %create_ago% pages list a form that does not exist.
+- [x] **Help says times print "45s"; the code prints "now".** (p3) [docs] (added 2026-12-31) (done 2026-12-31 10:50) the %access_ago%, %mod_ago% and %create_ago% pages list a form that does not exist.
   format.lua's span has no seconds unit: under 45 s is "now". Fix the three texts in cli.lua, then `make readme`.
 - [ ] **Truncate long tokens.** (p3) [feature] (added 2026-12-31) a width only pads, so one long name breaks the columns.
   For example `%name:-30.30%` (printf's precision), cut by display width with an ellipsis; `%dir%` might cut in the middle.

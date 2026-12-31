@@ -59,3 +59,16 @@ describe("%mode% and %owner% of a symlink", function()
 		assert.are.same({ f = "- " .. user, link = "l " .. user, broken = "l " .. user, missing = "- -" }, modes)
 	end)
 end)
+
+describe("the help of the relative times", function()
+	it("names the words they print", function()
+		local format = require("prettypath.format")
+		local cli = require("prettypath.cli")
+		assert.are.equal("now", format.time(os.time() - 30, true))
+		for _, token in ipairs({ "access_ago", "mod_ago", "create_ago" }) do
+			local page = cli.help(token, { width = 100, color = false })
+			assert.is_truthy(page:find("now (under 45 seconds)", 1, true), token)
+			assert.is_nil(page:find("45s", 1, true), token)
+		end
+	end)
+end)

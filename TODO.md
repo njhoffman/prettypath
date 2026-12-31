@@ -38,11 +38,11 @@ Reviewed: 2026-12-31
   Colors already have PRETTYPATH_COLORS. Decide the form: a file ($XDG_CONFIG_HOME/prettypath/icons, one
   `KEY GLYPH #RRGGBB` per line, or a Lua table) or an environment variable. A bad entry is a warning, as for
   PRETTYPATH_COLORS. fzx's contract output changes only for users who set it. Same request: coreyja/devicon-lookup #490.
-- [ ] **Icons by file type when a stat runs.** (p3) [feature] (added 2026-12-31) fifos, sockets, devices and extensionless executables get the default icon.
+- [x] **Icons by file type when a stat runs.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) fifos, sockets, devices and extensionless executables get the default icon.
   The stat already has the type and mode (utils.file_stat). Only when nothing matched by name, so known types keep theirs.
-- [ ] **A folder icon color of its own.** (p3) [feature] (added 2026-12-31) --colors cannot change icons, and all special directories share one color.
+- [x] **A folder icon color of its own.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) --colors cannot change icons, and all special directories share one color.
   Add `icon` (one color for all icons) and `folder` to --colors. Related upstream request: nvim-web-devicons #105.
-- [ ] **Colors for light terminals.** (p3) [feature] (added 2026-12-31) the defaults and many icon colors are chosen for a dark background.
+- [x] **Colors for light terminals.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) the defaults and many icon colors are chosen for a dark background.
   Upstream keeps a second table (lua/nvim-web-devicons/light); a `--theme=light` could load it. Needs the sync script first.
 - [x] **nvim-web-devicons' license notice is missing.** (p3) [docs] (added 2026-12-31) (done 2026-12-31 11:02) the icon tables derive from it, and MIT asks for its notice to be kept.
   README credits it, but its copyright line ("Copyright (c) 2023 nvim-tree") is nowhere. Add a THIRD_PARTY file, with
@@ -70,7 +70,7 @@ Reviewed: 2026-12-31
   parse_path strips `./` once; strip `^%./+` instead. `find .//` and joined paths (`$dir//file`) produce these.
 - [x] **--field takes inf and hex.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:52) `--field=inf` and `--field=0x2` are accepted, and inf decorates nothing.
   opts.lua uses tonumber and math.floor; require `^-?%d+$` and not 0.
-- [ ] **`--format FORMAT` with a space.** (p3) [feature] (added 2026-12-31) only `--format=FORMAT` works; the other form says it needs a value.
+- [x] **`--format FORMAT` with a space.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) only `--format=FORMAT` works; the other form says it needs a value.
   fd, fzf and rg take both. Every valued switch could take the next argument (BOOL ones only after `=`: `--dirs x` is
   ambiguous, as in eza #1864). Also `--` as the end of switches.
 
@@ -88,9 +88,9 @@ Reviewed: 2026-12-31
   and allows fixed decimals so columns line up.
 - [x] **Help says times print "45s"; the code prints "now".** (p3) [docs] (added 2026-12-31) (done 2026-12-31 10:50) the %access_ago%, %mod_ago% and %create_ago% pages list a form that does not exist.
   format.lua's span has no seconds unit: under 45 s is "now". Fix the three texts in cli.lua, then `make readme`.
-- [ ] **Truncate long tokens.** (p3) [feature] (added 2026-12-31) a width only pads, so one long name breaks the columns.
+- [x] **Truncate long tokens.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) a width only pads, so one long name breaks the columns.
   For example `%name:-30.30%` (printf's precision), cut by display width with an ellipsis; `%dir%` might cut in the middle.
-- [ ] **Color names from LS_COLORS.** (p3) [feature] (added 2026-12-31) fzf-tab and ls color names by type, prettypath uses one color for all.
+- [x] **Color names from LS_COLORS.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) fzf-tab and ls color names by type, prettypath uses one color for all.
   Opt-in (`--colors=name:ls`), so fzx's rows stay as they are. Match extensions without case (see eza #1576).
 
 ## Speed
@@ -103,16 +103,16 @@ Reviewed: 2026-12-31
 - [x] **bash and fish do not complete tokens or colors.** (p2) [bug] (added 2026-12-31) (done 2026-12-31 10:53) README and `completion --help` say the completions offer them; only zsh does.
   The generated bash script has `--format) COMPREPLY=()` and the same for --colors; fish offers no values for either,
   and gives --color's values no descriptions. Complete them, or correct both texts. Add specs beside the zsh ones.
-- [ ] **pretty_path ignores every per-call option but format.** (p3) [feature] (added 2026-12-31) `pretty_path(p, { color = "never" })` still prints escapes, with no error.
+- [x] **pretty_path ignores every per-call option but format.** (p3) [feature] (added 2026-12-31) (done 2026-12-31 11:30) `pretty_path(p, { color = "never" })` still prints escapes, with no error.
   Only user_opts.format is read. Honor color, base, home_name and time_format per call, or raise on an unknown key.
-- [ ] **CI actions are several majors behind.** (p3) [chore] (added 2026-12-31) checkout v4 (now v7), gh-actions-lua v10 (v13), gh-actions-luarocks v4 (v6), stylua-action v4 (v5).
+- [x] **CI actions are several majors behind.** (p3) [chore] (added 2026-12-31) (done 2026-12-31 11:30) checkout v4 (now v7), gh-actions-lua v10 (v13), gh-actions-luarocks v4 (v6), stylua-action v4 (v5).
   Bump them and add .github/dependabot.yml, as nvim-web-devicons did in 2026-12.
-- [ ] **fish completions are not installed.** (p3) [chore] (added 2026-12-31) `make install-docs` writes the man page and the zsh and bash scripts only.
+- [x] **fish completions are not installed.** (p3) [chore] (added 2026-12-31) (done 2026-12-31 11:30) `make install-docs` writes the man page and the zsh and bash scripts only.
   Add ~/.config/fish/completions/prettypath.fish when fish is installed. Its two specs are skipped on this machine (no
   fish), so only CI runs them.
 - [ ] **Publish to LuaRocks.** (p3) [feature] (added 2026-12-31) `make rockspec` writes a release rockspec that nothing uploads.
   With it, `luarocks install prettypath` works without a clone. Needs an API key and a decision to publish.
-- [ ] **bin/prettypath_test.lua overlaps the specs.** (p3) [chore] (added 2026-12-31) a manual format printer that needs the checkout or an install on LUA_PATH.
+- [x] **bin/prettypath_test.lua overlaps the specs.** (p3) [chore] (added 2026-12-31) (done 2026-12-31 11:30) a manual format printer that needs the checkout or an install on LUA_PATH.
   Remove it (and its CLAUDE.md lines), or make it a `make demo` that covers the newer tokens.
 
 ## Completed

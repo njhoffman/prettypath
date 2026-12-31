@@ -17,11 +17,11 @@ jobs:
         # under luajit (the luarocks.org manifest is over luajit's 65536 constants per function)
         target: [test, test-luajit]
     steps:
-      - uses: actions/checkout@v4
-      - uses: leafo/gh-actions-lua@v10
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: "5.1"
-      - uses: leafo/gh-actions-luarocks@v4
+      - uses: leafo/gh-actions-luarocks@v6
       - name: luajit, and shells for the completion specs
         run: sudo apt-get update && sudo apt-get install -y luajit zsh fish
       - name: dependencies
@@ -45,8 +45,8 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: JohnnyMorganz/stylua-action@v4
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: 2.6.0

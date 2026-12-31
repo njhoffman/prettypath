@@ -6,6 +6,22 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
+### Added
+- `--theme=light` (or `PRETTYPATH_THEME=light`): darker text colors, and icon colors darkened until they read on white.
+- `--colors` takes `icon` and `folder`, and `name:ls`, which colors names from `LS_COLORS`.
+- A second number in a width cuts long text: `%name:-30.30%`, `%dir:.40%`; paths and directories are cut in the middle.
+- Executables, fifos, sockets and devices whose name has no icon get one for their type, when the file is stat'ed.
+- A switch can take its value as the next argument: `--format FORMAT`, `--color never`.
+- Library: `pretty_path(path, { color = "never" })` and most other options work for one call.
+- `make install` installs the fish completions too (`~/.local/share/fish/vendor_completions.d`).
+
+### Changed
+- Library: an unknown or wrong option in a call is an error; it was ignored.
+- bin/prettypath_test.lua is now scripts/demo.lua, run by `make demo`; it prints every format token.
+- CI runs on the current versions of its actions, kept up to date by dependabot.
+
 ## [0.12.0] - 2026-12-31
 
 ### Added

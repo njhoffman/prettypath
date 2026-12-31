@@ -6,10 +6,20 @@ and were never tagged; their history is summarized at the end of 0.1.0.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
+### Added
+- About 400 icons from the current nvim-web-devicons for types that had none (7z, docx, ipynb, tf, `.editorconfig`,
+  `tsconfig.json`, `Jenkinsfile` and others). `make sync-icons` brings in new ones; existing icons stay as they were.
+- `foo.test.ts` and `foo.d.ts`, `Dockerfile.dev`, `.env.local` and `libx.so.6` get their icon: a name is matched whole, then by its
+  longest known ending, then by its part before the first dot, then without version numbers.
+- Your own icons in `~/.config/prettypath/icons`, one `KEY GLYPH [#RRGGBB]` per line, for extensions, file names and directories
+  (`prettypath help icons`).
+- THIRD_PARTY.md, with the notices of nvim-web-devicons and inspect.lua.
 
 ### Changed
-- Faster (Lua 5.1, 20,000 paths, against 0.11.1): about 20% less time to start, 35 to 40% less per path, 30% less with sizes and
-  ages. The output is the same.
+- Faster (Lua 5.1, 20,000 paths, against 0.11.1): about 15% less time to start, 40% less per path (18 to 11 µs), 20 to 30% less
+  when files are stat'ed.
 - Rows of a slow source show as soon as their input arrives, without `--line-buffered` too.
 
 ## [0.11.1] - 2026-12-31

@@ -21,7 +21,7 @@ Reviewed: 2026-12-31
   vhdl, vue, webpack, xls, xml, .babelrc. tex, svg, sol, r, webpack and .babelrc are also right-to-left letters, which
   can reorder the text beside them (nvim-web-devicons #80, #192). Fix: the v3 glyph for each (take it from the current
   nvim-web-devicons, or from glyphnames.json by name), and a spec that fails on any icon in U+F500 to U+FD46.
-- [~] **Sync icons from nvim-web-devicons with a script.** (p2) [feature] (added 2026-12-31) 418 of upstream's 721 name and extension entries have none here.
+- [x] **Sync icons from nvim-web-devicons with a script.** (p2) [feature] (added 2026-12-31) (done 2026-12-31 11:02) 418 of upstream's 721 name and extension entries have none here.
   bin/filetype-generator.sh only makes the filetypes table; nothing updates the icons. Missing extensions include 7z,
   bz2, zst, docx, xlsx, epub, ipynb, jsonc, jsonl, json5, astro, graphql, gradle, tf, wasm, webm, heic, avif, m4v, aac, srt,
   patch, bak, el, org, m, img; missing names .editorconfig, .dockerignore, .clang-format, Jenkinsfile, PKGBUILD,
@@ -29,12 +29,12 @@ Reviewed: 2026-12-31
   bitbucket, dune, racket, svx, wgsl, dylib, rbi/rbs. Proposed: a script that prints missing and differing entries (132
   glyphs, 122 colors differ, some on purpose) and writes the missing ones to a generated file under `custom`.
   `make icon-report` over ~/ghq/.../njhoffman and ~/.config: 88% of 123,410 files have an icon (2026-12-31).
-- [~] **Compound extensions and name patterns.** (p2) [feature] (added 2026-12-31) `foo.d.ts`, `foo.test.ts`, `Dockerfile.dev`, `.env.local` and `libx.so.6` miss their icon.
+- [x] **Compound extensions and name patterns.** (p2) [feature] (added 2026-12-31) (done 2026-12-31 11:02) `foo.d.ts`, `foo.test.ts`, `Dockerfile.dev`, `.env.local` and `libx.so.6` miss their icon.
   devicons.lua's match_icon tries the whole name, then only the text after the last dot, so an entry for `d.ts` or
   `test.js` could never match. Try each longer suffix first (`test.ts`, then `ts`), then the name before its first dot
   as a file name (Dockerfile, .env), and skip numeric endings (`.so.6`, `.log.1`). Upstream added opt-in prefix
   matching in #658; lsd has the same requests (#726, #727, #1127). Mind the per-path cost: `make bench`.
-- [~] **User icon overrides without editing the source.** (p2) [feature] (added 2026-12-31) changing an icon means editing override.lua, and a reinstall.
+- [x] **User icon overrides without editing the source.** (p2) [feature] (added 2026-12-31) (done 2026-12-31 11:02) changing an icon means editing override.lua, and a reinstall.
   Colors already have PRETTYPATH_COLORS. Decide the form: a file ($XDG_CONFIG_HOME/prettypath/icons, one
   `KEY GLYPH #RRGGBB` per line, or a Lua table) or an environment variable. A bad entry is a warning, as for
   PRETTYPATH_COLORS. fzx's contract output changes only for users who set it. Same request: coreyja/devicon-lookup #490.
@@ -44,7 +44,7 @@ Reviewed: 2026-12-31
   Add `icon` (one color for all icons) and `folder` to --colors. Related upstream request: nvim-web-devicons #105.
 - [ ] **Colors for light terminals.** (p3) [feature] (added 2026-12-31) the defaults and many icon colors are chosen for a dark background.
   Upstream keeps a second table (lua/nvim-web-devicons/light); a `--theme=light` could load it. Needs the sync script first.
-- [ ] **nvim-web-devicons' license notice is missing.** (p3) [docs] (added 2026-12-31) the icon tables derive from it, and MIT asks for its notice to be kept.
+- [x] **nvim-web-devicons' license notice is missing.** (p3) [docs] (added 2026-12-31) (done 2026-12-31 11:02) the icon tables derive from it, and MIT asks for its notice to be kept.
   README credits it, but its copyright line ("Copyright (c) 2023 nvim-tree") is nowhere. Add a THIRD_PARTY file, with
   inspect.lua (its notice is in the file) and the other sources named at the top of iconmap.lua.
 - [x] **Commented-out icon entries.** (p3) [refactor] (added 2026-12-31) (done 2026-12-31 11:00) about 460 comment lines at the end of override.lua's tables and 20 atop iconmap.lua are dead data.

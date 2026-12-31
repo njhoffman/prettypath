@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
 
-local VERSION = "0.11.1"
+local VERSION = "0.12.0"
 
 -- Find the modules next to this script (a checkout: <root>/bin/prettypath.lua) before installed ones.
 -- Requiring them as "prettypath.*" everywhere keeps one copy of each module: bin and the library share
@@ -51,6 +51,15 @@ local utils = require("prettypath.utils")
 local ok_env, env_err = pcall(opts.apply_env)
 if not ok_env then
 	io.stderr:write("prettypath: PRETTYPATH_COLORS ignored: " .. tostring(env_err) .. "\n")
+end
+
+-- the user's own icons; a line that cannot be used is a warning too
+local config = os.getenv("XDG_CONFIG_HOME")
+if config == nil or config:sub(1, 1) ~= "/" then
+	config = (os.getenv("HOME") or "") .. "/.config"
+end
+for _, err in ipairs(require("prettypath.devicons").load_user(config .. "/prettypath/icons") or {}) do
+	io.stderr:write("prettypath: " .. err .. "\n")
 end
 
 -- a bad option or format fails once, up front, instead of on every line

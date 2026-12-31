@@ -151,6 +151,11 @@ describe("icon keys", function()
 		for key, entry in pairs(require("prettypath.iconmap").icons) do
 			glyphs[key] = entry.icon
 		end
+		for kind, entries in pairs(require("prettypath.webicons")) do
+			for key, entry in pairs(entries) do
+				glyphs[kind .. " " .. key] = entry.icon
+			end
+		end
 		for name, glyph in pairs(require("prettypath.override").directories) do
 			glyphs["directory " .. name] = glyph
 		end

@@ -1,4 +1,5 @@
 # generated or vendored icon data and inspect.lua: thousands of lines a format run should not touch
 prettypath/iconmap.lua
 prettypath/override.lua
+prettypath/webicons.lua
 prettypath/inspect.lua

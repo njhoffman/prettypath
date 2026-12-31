@@ -111,8 +111,13 @@ Environment:
   PRETTYPATH_LUA       The interpreter the make install launcher runs (default: luajit when
                        installed)
   HOME                 Paths under it show ~ in %dir%
+  XDG_CONFIG_HOME      Where prettypath/icons is looked for (default: ~/.config)
   CLICOLOR_FORCE       Color the help when it goes into a pipe
   FZF_PREVIEW_COLUMNS  The help's width, then COLUMNS, then the terminal's (at most 100)
+
+Files:
+  ~/.config/prettypath/icons  Your own icons, one per line: KEY GLYPH [#RRGGBB] (prettypath help
+                              icons)
 
 Examples:
   prettypath --format='%icon% %dir%%name%' < <(fd --type f)
@@ -192,14 +197,28 @@ prettypath manpage > ~/.local/share/man/man1/prettypath.1
 
 The completions offer the commands, every switch with its description, the values of `--color`,
 `--stat_file`, `--output_stats` and `--colors` (names, then `none`), format tokens after a `%` in `--format`,
-and the topics of `prettypath help` (`format`, `color`, `colors`, `stat_file`, `output_stats` and every token,
+and the topics of `prettypath help` (`format`, `color`, `colors`, `icons`, `stat_file`, `output_stats` and every token,
 `prettypath help %size%`), each with a one-line summary (bash shows the words alone); zsh puts each kind in a
 group of its own.
 
 ## Icons
 
-Icons come from `prettypath/iconmap.lua` (generated from nvim-web-devicons) with the overrides in
-`prettypath/override.lua` merged over it. To change or add one, edit `override.lua`:
+To change an icon for yourself, list it in `~/.config/prettypath/icons` (`$XDG_CONFIG_HOME` when set), one
+`KEY GLYPH [#RRGGBB]` per line: an extension, a file name, or a directory name ending in `/`, in any case.
+
+```
+# extension, file name, directory
+md M #a9b665
+Makefile K
+src/ S
+```
+
+A file gets the icon of its whole name, else of its longest known ending (`test.ts`, then `ts`), else of its name
+before the first dot (`Dockerfile.dev`, `.env.local`), else of its ending without version numbers (`libx.so.6`).
+
+The built-in icons come from `prettypath/iconmap.lua` with the overrides in `prettypath/override.lua` merged over it,
+and `prettypath/webicons.lua` for what those two lack, generated from the current nvim-web-devicons by
+`make sync-icons` (its notice is in [THIRD_PARTY.md](THIRD_PARTY.md)). To change or add one, edit `override.lua`:
 
 - `custom`: hand-picked entries, applied last, so they win over any generated entry for the same key.
 - `aliases`: a type that should reuse an existing icon, as `['ext'] = 'donor-key'` (`['o'] = 'bin'`).
@@ -243,6 +262,7 @@ make format        # stylua (the icon data files are in .styluaignore)
 make bench         # startup and µs per path; LUA=luajit to compare
 make rockspec      # build/prettypath-X.Y.Z-1.rockspec, for a release
 make icon-report   # icon coverage over DIRS
+make sync-icons    # webicons.lua from the current nvim-web-devicons
 ```
 
 CI (.github/workflows/ci.yml) runs lint, the format check and the suite under lua 5.1 and luajit on every push.

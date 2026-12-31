@@ -263,6 +263,24 @@ M.topics = {
 		see_also = "prettypath help color",
 	},
 	{
+		name = "icons",
+		summary = "Your own icons, in ~/.config/prettypath/icons",
+		usage = { "prettypath [switches]" },
+		description = {
+			"~/.config/prettypath/icons ($XDG_CONFIG_HOME when set) holds one icon per line, KEY GLYPH [#RRGGBB], and "
+				.. "wins over the built-in ones. KEY "
+				.. "is an extension (md, test.ts), a whole file name (Makefile) or a directory name with a / at its "
+				.. "end (src/), in any case; / alone is every other folder. Without a color the present one stays. "
+				.. "Lines that start with # are comments. For example, \"md M #a9b665\" shows a green M for Markdown "
+				.. "files, and \"src/ S\" an S in the folder color for src. A line that cannot be used is a warning on stderr.",
+		},
+		examples = {
+			{ "prettypath --format='%icon% %name%' <<< notes.md", "The icon a name gets, with your own applied" },
+			{ "prettypath --dirs --format='%icon% %name%' <<< src", "The same for a directory" },
+		},
+		see_also = "prettypath help %icon%, prettypath help colors",
+	},
+	{
 		name = "stat_file",
 		summary = "When prettypath stats each file: auto, true or false",
 		usage = { "prettypath --stat_file=MODE" },
@@ -307,8 +325,13 @@ M.environment = {
 	{ "PRETTYPATH_COLORS", "Colors, as --colors takes them; --colors wins over it" },
 	{ "PRETTYPATH_LUA", "The interpreter the make install launcher runs (default: luajit when installed)" },
 	{ "HOME", "Paths under it show ~ in %dir%" },
+	{ "XDG_CONFIG_HOME", "Where prettypath/icons is looked for (default: ~/.config)" },
 	{ "CLICOLOR_FORCE", "Color the help when it goes into a pipe" },
 	{ "FZF_PREVIEW_COLUMNS", "The help's width, then COLUMNS, then the terminal's (at most 100)" },
+}
+
+M.files = {
+	{ "~/.config/prettypath/icons", "Your own icons, one per line: KEY GLYPH [#RRGGBB] (prettypath help icons)" },
 }
 
 --stylua: ignore
@@ -411,6 +434,7 @@ local function main_page()
 			},
 			{ "Switches", rows = switches },
 			{ "Environment", rows = M.environment, literal = true },
+			{ "Files", rows = M.files, literal = true },
 			{ "Examples", examples = M.examples },
 		},
 		footer = "Run prettypath COMMAND --help, or prettypath help TOPIC, for details.",
@@ -774,6 +798,8 @@ function M.manpage()
 	end
 	out[#out + 1] = ".SH ENVIRONMENT"
 	man_rows(out, M.environment)
+	out[#out + 1] = ".SH FILES"
+	man_rows(out, M.files)
 	out[#out + 1] = ".SH EXAMPLES"
 	man_examples(out, M.examples)
 	out[#out + 1] = ".SH SEE ALSO"

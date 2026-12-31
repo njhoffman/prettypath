@@ -3,7 +3,7 @@ DEV_ROCKSPEC = prettypath-dev-4.rockspec
 LUA_SOURCES = bin/*.lua prettypath.lua prettypath/*.lua scripts/*.lua spec/*.lua
 
 .PHONY: all install install-docs readme rock lint check format format-check test test-luajit test-unit test-watch test-verbose test-coverage \
-	bench icon-report rockspec clean
+	bench icon-report sync-icons rockspec clean
 
 all: lint test
 
@@ -90,6 +90,14 @@ bench:
 # icon coverage over real listings and the most common types without an icon; DIRS="~/ghq ~/.config", TOP=40
 icon-report:
 	$(LUAROCKS_ENV) bash scripts/icon-report.sh $(or $(DIRS),.)
+
+# prettypath/webicons.lua from the current nvim-web-devicons: what our own tables lack. VERBOSE=1 lists the
+# entries of ours whose glyph differs from upstream's
+DEVICONS_REPO ?= https://github.com/nvim-tree/nvim-web-devicons
+sync-icons:
+	tmp="$$(mktemp -d)" && trap 'rm -rf -- "$$tmp"' EXIT && \
+		git clone --quiet --depth 1 "$(DEVICONS_REPO)" "$$tmp/devicons" && \
+		$(LUAROCKS_ENV) lua scripts/sync-devicons.lua "$$tmp/devicons"
 
 clean:
 	-rm -f luacov.stats.out luacov.report.out

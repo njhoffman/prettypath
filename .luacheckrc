@@ -50,6 +50,12 @@ files["bin/*.lua"] = {
 	},
 }
 
+files["prettypath/webicons.lua"] = {
+	ignore = {
+		"631", -- line length: generated, one entry per line
+	},
+}
+
 -- Exclude vendor/external code
 exclude_files = {
 	"prettypath/inspect.lua",

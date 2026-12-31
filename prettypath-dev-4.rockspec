@@ -44,6 +44,7 @@ build = {
 			["prettypath.override"] = "prettypath/override.lua",
 			["prettypath.switches"] = "prettypath/switches.lua",
 			["prettypath.utils"] = "prettypath/utils.lua",
+			["prettypath.webicons"] = "prettypath/webicons.lua",
 		},
 	},
 }

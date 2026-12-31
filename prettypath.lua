@@ -3,8 +3,8 @@ local devicons = require("prettypath.devicons")
 local opts = require("prettypath.opts")
 local utils = require("prettypath.utils")
 
-local overriden = require("prettypath.override")
-devicons.override(overriden.icons, nil, overriden.aliases, overriden.directories)
+local overrides = require("prettypath.override")
+devicons.override(overrides.icons, nil, overrides.aliases, overrides.directories, overrides.prefixes)
 
 local stats = {
 	unassigned = {},

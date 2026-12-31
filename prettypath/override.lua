@@ -1,7 +1,8 @@
--- Icon overrides, merged over iconmap.lua (devicons.override). Four tables, applied in order:
+-- Icon overrides, merged over iconmap.lua (devicons.override). Its tables, applied in order:
 --   icons:   overrides generated from nvim-web-devicons and friends
 --   custom:  hand-picked entries; applied after icons, so they win over a generated entry for the same key
 --   directories: directory name -> its folder glyph
+--   prefixes: file names whose icon stays with a suffix (Dockerfile.dev)
 --   aliases: extension or name -> the key of an existing entry whose icon and color it reuses (resolved
 --            last, against the merged table), for types without an icon of their own
 local custom =
@@ -1775,6 +1776,25 @@ local directories = {
   ['trash'] = '󰉘',
 }
 
+-- file names (lowercase) that keep their icon with more after a dot, when that is no known extension:
+-- Dockerfile.dev, Makefile.local. Dotfiles (.env.local) need no entry.
+local prefixes = {
+  'dockerfile',
+  'containerfile',
+  'makefile',
+  'gnumakefile',
+  'justfile',
+  'jenkinsfile',
+  'vagrantfile',
+  'gemfile',
+  'procfile',
+  'brewfile',
+  'rakefile',
+  'license',
+  'copying',
+  'readme',
+}
+
 -- custom over icons: a hand-picked entry wins
 for k, v in pairs(custom) do
   icons[k] = v
@@ -1784,4 +1804,5 @@ return {
   icons = icons,
   aliases = aliases,
   directories = directories,
+  prefixes = prefixes,
 }

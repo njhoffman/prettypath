@@ -4,6 +4,7 @@ return {
     output = "utfTerminal",
     pattern = "_spec",
     ROOT = {"spec/"},
+    helper = "spec/support/env.lua",
     lua = "lua",
     ["defer-print"] = false,
   },
@@ -12,5 +13,6 @@ return {
     output = "TAP",
     pattern = "_spec",
     ROOT = {"spec/"},
+    helper = "spec/support/env.lua",
   },
 }

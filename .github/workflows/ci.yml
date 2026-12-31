@@ -27,7 +27,6 @@ jobs:
       - name: dependencies
         run: |
           luarocks install luv
-          luarocks install lua-filesize
           luarocks install busted
           luarocks install luacheck
       - name: lint

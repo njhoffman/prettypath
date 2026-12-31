@@ -72,3 +72,23 @@ describe("the help of the relative times", function()
 		end
 	end)
 end)
+
+describe("%size%", function()
+	it("rounds up into the next unit", function()
+		local size = require("prettypath.format").size
+		local want = {
+			[0] = "0 B",
+			[1023] = "1023 B",
+			[1024] = "1 KB",
+			[1536] = "1.5 KB",
+			[12939427] = "12.34 MB",
+			[1048575] = "1 MB",
+			[1048576] = "1 MB",
+			[1073741823] = "1 GB",
+			[1125899906842624] = "1 PB",
+		}
+		for bytes, text in pairs(want) do
+			assert.are.equal(text, size(bytes))
+		end
+	end)
+end)

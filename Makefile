@@ -59,7 +59,7 @@ format:
 format-check:
 	stylua --respect-ignores --check $(LUA_SOURCES)
 
-# Testing. The specs (and the CLI they run) load luv and lua-filesize from the user's luarocks tree:
+# Testing. The specs (and the CLI they run) load luv from the user's luarocks tree:
 # put its paths in the environment first, so a plain shell needs no `eval "$(luarocks path)"`.
 LUAROCKS_ENV = eval "$$($(LUAROCKS) path 2> /dev/null)" && export LUA_PATH LUA_CPATH &&
 

@@ -18,7 +18,6 @@ description = {
 dependencies = {
 	-- 5.1 or LuaJIT: what the suite runs under
 	"lua >= 5.1, < 5.2",
-	"lua-filesize >= 0.1.1-1",
 	"luv >= 1.44.2-0",
 }
 test_dependencies = {

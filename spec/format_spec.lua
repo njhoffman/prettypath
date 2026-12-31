@@ -9,7 +9,6 @@ describe("format", function()
 		it("formats bytes to human readable", function()
 			local result = format.size(1024)
 			assert.is_string(result)
-			-- lua-filesize returns "1 KB" or similar
 			assert.is_truthy(result:match("1"))
 		end)
 

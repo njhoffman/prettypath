@@ -72,7 +72,7 @@ Main API returning `pretty_path(path, user_opts, path_type)`. Parses paths, opti
 - `iconmap.lua` - Base icon definitions (icon char, color, name) keyed by filename/extension
 - `override.lua` - Custom icon overrides merged into iconmap (primary customization point)
 - `color.lua` - ANSI color output using 24-bit truecolor (`\27[38;2;R;G;B;m`)
-- `format.lua` - Time/size formatting, uses `lua-filesize` for human-readable sizes
+- `format.lua` - Time/size formatting
 - `utils.lua` - Format string parsing, file stat via luv, deep table extend
 
 ### Format Tokens
@@ -130,7 +130,6 @@ busted spec/devicons_spec.lua
 
 ## Dependencies
 - `luv` (libuv bindings) - File stat operations
-- `lua-filesize` - Human-readable file sizes
 - `busted` (test only) - Testing framework
 
 ## fzx

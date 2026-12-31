@@ -21,7 +21,7 @@ Requires Lua 5.1 or LuaJIT, [luarocks](https://luarocks.org/), and a Nerd Font i
 make install
 ```
 
-`make install` runs `luarocks --local make` (installing the `luv` and `lua-filesize` dependencies) and then
+`make install` runs `luarocks --local make` (installing the `luv` dependency) and then
 puts a small launcher in place of the luarocks wrapper: it runs prettypath under `luajit` when that is
 installed (about twice as fast per path) and `lua5.1` otherwise, and skips `luarocks.loader` at startup.
 `PRETTYPATH_LUA=/path/to/lua` picks the interpreter at run time; `LUAROCKS=luarocks make install` installs

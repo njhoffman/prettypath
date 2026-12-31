@@ -10,7 +10,7 @@ PATHS="${PATHS:-20000}"
 RUNS="${RUNS:-5}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# the modules' dependencies (luv, lua-filesize) from the user's luarocks tree when not already on the path
+# the modules' dependency (luv) from the user's luarocks tree when not already on the path
 if ! "$LUA" -e 'require("luv")' 2> /dev/null; then
   eval "$(luarocks --local path 2> /dev/null)" || :
   export LUA_PATH LUA_CPATH

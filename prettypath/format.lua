@@ -1,5 +1,3 @@
-local filesize = require("filesize")
-
 local function round(num)
 	return math.floor(num + 0.5)
 end
@@ -74,11 +72,22 @@ local format_time = function(sec, ago, fmt)
 	return os.date(fmt or "%x %X", sec)
 end
 
+-- bytes -> "0 B", "1.5 KB", "12.34 MB": a power of 1024, at most two decimals
+local units = { "B", "KB", "MB", "GB", "TB", "PB", "EB" }
 local format_size = function(bytes)
 	if bytes == nil then
 		return NONE
 	end
-	return filesize(bytes)
+	local value, unit = bytes, 1
+	while value >= 1024 and unit < #units do
+		value, unit = value / 1024, unit + 1
+	end
+	local rounded = tonumber(("%.2f"):format(value))
+	-- 1048575 bytes round up to 1024 KB: the next unit's 1
+	if rounded >= 1024 and unit < #units then
+		rounded, unit = 1, unit + 1
+	end
+	return ("%.14g %s"):format(rounded, units[unit])
 end
 
 return {

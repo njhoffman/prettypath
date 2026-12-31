@@ -14,6 +14,8 @@ and were never tagged; their history is summarized at the end of 0.1.0.
   token but `%path%`: a file could look like a `.png` and be an `.exe`.
 - Padded columns (`%name:20%`) line up with emoji: rockets, colored circles, check marks and stars count as two columns, and
   a joined emoji or a skin tone as one picture.
+- `%mode%` and `%owner%` show a symlink's own (`lrwxrwxrwx`), as `ls -l` does, for a broken one too; they showed its
+  target's, or `-`.
 
 ## [0.11.0] - 2026-12-12
 

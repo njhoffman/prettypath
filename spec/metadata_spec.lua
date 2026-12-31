@@ -1,4 +1,23 @@
 -- 0.11.1: column widths, %mode% of links, sizes and the help's words for times
+local function sh_quote(s)
+	return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+-- run a shell command; returns stdout, stderr and the exit code
+local function run(cmd)
+	local out, err = os.tmpname(), os.tmpname()
+	local r1, _, r3 = os.execute("( " .. cmd .. " ) > " .. out .. " 2> " .. err)
+	local code = type(r1) == "number" and math.floor(r1 / 256) or r3
+	local o, e = io.open(out, "rb"):read("*a"), io.open(err):read("*a")
+	os.remove(out)
+	os.remove(err)
+	return o, e, code
+end
+
+local CLI = "env -u NO_COLOR -u PRETTYPATH_COLORS ${LUA:-lua} "
+	.. sh_quote(io.popen("pwd"):read("*l") .. "/bin/prettypath.lua")
+	.. " --color=never "
+
 describe("display_width", function()
 	local width = require("prettypath.utils").display_width
 
@@ -21,5 +40,22 @@ describe("display_width", function()
 		assert.are.equal(3, width("aé—"))
 		assert.are.equal(1, width("e\204\129"))
 		assert.are.equal(2, width("\238\152\160󰌺")) -- a Nerd Font glyph of each private use area
+	end)
+end)
+
+describe("%mode% and %owner% of a symlink", function()
+	it("are the link's own, broken or not", function()
+		local dir = os.tmpname()
+		os.remove(dir)
+		run("mkdir " .. dir .. " && touch " .. dir .. "/f && ln -s f " .. dir .. "/link && ln -s gone " .. dir .. "/broken")
+		local paths = dir .. "/f\\n" .. dir .. "/link\\n" .. dir .. "/broken\\n" .. dir .. "/missing\\n"
+		local out = run("printf '" .. paths .. "' | " .. CLI .. "--format='%mode% %owner% %name%'")
+		local user = run("id -un"):gsub("%s", "")
+		run("rm -r " .. dir)
+		local modes = {}
+		for mode, owner, name in out:gmatch("(%S+) (%S+) (%S+)\n") do
+			modes[name] = mode:sub(1, 1) .. " " .. owner
+		end
+		assert.are.same({ f = "- " .. user, link = "l " .. user, broken = "l " .. user, missing = "- -" }, modes)
 	end)
 end)

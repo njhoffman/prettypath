@@ -80,7 +80,7 @@ Reviewed: 2026-12-31
   char_width in utils.lua has no U+1F680 to U+1F6FF or U+1F7E0 to U+1F7EB, nor the wide characters below U+1F300 (U+231A,
   U+2705, U+2B50), and counts a joined emoji (woman + ZWJ + laptop) as 4 columns. Take the ranges from Unicode's
   EastAsianWidth, and treat a ZWJ sequence as 2. Not all terminals agree on ZWJ: check tmux and fzf first.
-- [~] **%mode% shows a symlink's target.** (p3) [bug] (added 2026-12-31) the help says "as ls -l shows them", but a link prints `-rw-r--r--`, never `lrwxrwxrwx`.
+- [x] **%mode% shows a symlink's target.** (p3) [bug] (added 2026-12-31) (done 2026-12-31 10:50) the help says "as ls -l shows them", but a link prints `-rw-r--r--`, never `lrwxrwxrwx`.
   file_stat follows links, so the `link` entry of type_chars is unreachable; a broken link prints `-` though lstat
   has its mode and owner. Use fs_lstat for %mode% and %owner%, at one more call per path only when they are in the format.
 - [~] **1048575 bytes prints as "1024 KB".** (p3) [bug] (added 2026-12-31) lua-filesize picks the unit before it rounds; the same at 1024 MB.

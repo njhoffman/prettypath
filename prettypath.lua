@@ -174,6 +174,9 @@ local pretty_path = function(path, user_opts, path_type)
 				pathinfo.type = "directory"
 			end
 		end
+		if parts.needs_own then
+			pathinfo.own = utils.own_stat(pathinfo.path)
+		end
 	end
 
 	-- a broken symlink gets its own icon (drawn in the missing color, like any missing path)

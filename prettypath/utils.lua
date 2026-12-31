@@ -118,10 +118,12 @@ local function formatters()
 			return color.name(printable((split_ext(p))), p.missing)
 		end,
 		mode = function(p)
-			return color.date(mode_string(p.mode, p.stat_type) or format.NONE)
+			-- the link's own mode and owner for a symlink, as ls -l shows them
+			local own = p.own or p
+			return color.date(mode_string(own.mode, own.stat_type) or format.NONE)
 		end,
 		owner = function(p)
-			return color.date(user_name(p.uid) or format.NONE)
+			return color.date(user_name((p.own or p).uid) or format.NONE)
 		end,
 		target = function(p)
 			local target = link_target(p)
@@ -183,11 +185,17 @@ M.file_stat = function(path)
 	}
 end
 
+-- M.own_stat(path): mode, uid and stat_type of the path itself, a symlink not followed; nil when it is missing
+M.own_stat = function(path)
+	local stat = uv.fs_lstat(path)
+	return stat and { mode = stat.mode, uid = stat.uid, stat_type = stat.type }
+end
+
 -- M.compile_format(fmt): the format as a list of literal strings and token functions, compiled once per
 -- format. Only %name% (lowercase letters and _) is a token, or %name:8% for one padded to 8 columns (the text
 -- at the right; %name:-8% at the left); any other text, "%" included, is literal.
--- An unknown token is an error. parts.needs_stat is true when a token reads file metadata, parts.needs_score
--- when the format shows %score%.
+-- An unknown token is an error. parts.needs_stat is true when a token reads file metadata, parts.needs_own
+-- when it reads a symlink's own (%mode%, %owner%), parts.needs_score when the format shows %score%.
 local stat_tokens = {
 	size = true,
 	access = true,
@@ -307,6 +315,7 @@ M.compile_format = function(fmt)
 		parts[#parts + 1] = width and padded(fns[token], width) or fns[token]
 		if stat_tokens[token] then
 			parts.needs_stat = true
+			parts.needs_own = parts.needs_own or token == "mode" or token == "owner"
 		elseif token == "score" then
 			parts.needs_score = true
 		end

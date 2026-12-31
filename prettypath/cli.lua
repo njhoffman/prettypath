@@ -119,7 +119,7 @@ M.tokens = {
 		"The size in the size color (4.2 KB); - for a directory.", "%size:8% %icon% %name%",
 		"Sizes at the right of an 8-column field" },
 	{ "mode", "Type and permissions, as ls -l shows them",
-		"The file type and permission bits as ls -l prints them (-rw-r--r--, drwxr-xr-x), in the date color.",
+		"The file type and permission bits as ls -l prints them (-rw-r--r--, drwxr-xr-x), a symlink's own (lrwxrwxrwx), in the date color.",
 		"%mode% %icon% %name%", "Permissions before each name" },
 	{ "owner", "The owner's user name",
 		"The user name of the file's owner (its number when it has no name), in the date color.",
